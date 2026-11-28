@@ -121,7 +121,7 @@ def main():
             sum(summary["questions"][q]["macro_f1"] for q in ("sale", "retention", "changes")) / 3, 3),
     }
 
-    out = Path(args.out)
+    out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     fields = list(predictions[0])
     with open(out / "predictions.csv", "w", newline="", encoding="utf-8") as f:

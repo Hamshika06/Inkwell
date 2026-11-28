@@ -39,6 +39,44 @@ class SaleTests(unittest.TestCase):
         self.assertEqual(sale("We do not sell products for purchase by children."), "missing")
 
 
+def state(text, check_id):
+    return {c["id"]: c for c in report(text)["checks"]}[check_id]["state"]
+
+
+class TestSetFixTests(unittest.TestCase):
+    """Rules fixed after scoring the card on the 40-policy test set (report 1.2.0)."""
+
+    def test_sale_narrow_denials_are_not_a_general_no(self):
+        self.assertEqual(sale("We will never sell your phone number to anyone for marketing texts."), "missing")
+        self.assertEqual(sale("We do not knowingly sell the personal information of consumers under 16."), "missing")
+        self.assertEqual(sale("We do not sell your personal information."), "denied")
+
+    def test_sale_hedged_denial_loses_to_a_yes(self):
+        text = ("We do not sell your personal information for money.\n\n"
+                "Some of these disclosures may be considered a “sale” under state privacy laws.")
+        self.assertEqual(sale(text), "found")
+        self.assertEqual(sale("Sharing with ad partners may qualify as the sale of personal data under certain laws."), "found")
+
+    def test_sale_wording_that_is_not_a_yes(self):
+        self.assertEqual(sale("Our business is funded by subscriptions, not based on selling your personal information."), "denied")
+        self.assertEqual(sale("If you sell items through the marketplace, you must give us your tax information."), "missing")
+        self.assertEqual(sale("We do not “sell,” or “share” personal information."), "denied")
+        self.assertEqual(sale("Click the “Do Not Sell/Share My Personal Information” link to opt out."), "missing")
+
+    def test_retention_deleting_is_not_keeping(self):
+        self.assertEqual(state("When you close your account we permanently delete your data.", "retention"), "missing")
+        self.assertEqual(state("Once both people delete a message, it is gone forever and we no longer keep it.", "retention"), "missing")
+        self.assertEqual(state("We keep your messages indefinitely.", "retention"), "forever")
+        self.assertEqual(state("We store this data for an indefinite period of time.", "retention"), "forever")
+
+    def test_changes_posted_only_counts_as_not_told(self):
+        self.assertEqual(state("We may update this privacy policy from time to time and will revise the date at the top.", "changes"), "silent")
+        self.assertEqual(state("If we make material changes to this policy, we may provide additional notice where required by law.", "changes"), "silent")
+        self.assertEqual(state("If we make material changes to this policy, we will notify you by email.", "changes"), "notify")
+        self.assertEqual(state("Important changes to this policy will be notified to you in the app.", "changes"), "notify")
+        self.assertEqual(state("Contact us with questions.", "changes"), "missing")
+
+
 class PlanTests(unittest.TestCase):
     TEXT = ("Acme Privacy Policy\n\nWe share your information with advertising partners for targeted ads.\n\n"
             "We collect your precise location.\n\nYou can opt out at https://acme.example/choices.\n\n"

@@ -11,7 +11,7 @@ output enters a verdict, and nothing is generated. Evidence offsets index the su
 import re
 from dataclasses import dataclass
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 I = re.IGNORECASE
 
 # Negation in the same sentence: "we do not / don't / never / will not ... <verb>".
@@ -20,7 +20,7 @@ NOT = r"(?:do(?:es)?\s+not|don['’]?t|doesn['’]?t|never|will\s+not|won['’]t
 EXCEPTION = re.compile(r"\b(?:except|unless|other\s+than|apart\s+from|with\s+the\s+(?:\w+\s+)?exceptions?|"
                        r"without\s+your\s+(?:\w+\s+)?(?:consent|permission))\b", I)
 # Names of opt-out links ("Do Not Sell or Share My Personal Information") must not read as a denial.
-LINK_NAMES = re.compile(r"[\"“']?do\s+not\s+(?:sell|share)(?:\s+(?:or|and|/)\s+(?:sell|share))?\s+my\s+(?:personal\s+)?(?:info(?:rmation)?|data)[\"”']?", I)
+LINK_NAMES = re.compile(r"[\"“']?do\s+not\s+(?:sell|share)(?:\s*(?:or|and|/)\s*(?:sell|share))?\s+my\s+(?:personal\s+)?(?:info(?:rmation)?|data)[\"”']?", I)
 
 
 @dataclass(frozen=True)
@@ -75,12 +75,32 @@ SALE_FOUND = _rx(
     r"\b(?:sell|rent)(?:s|ing)?\b[^.;]{0,100}\b" + PERSONAL + r"\b",
     r"\b" + PERSONAL + r"\b[^.;]{0,60}\b(?:sold|rented)\b",
     r"\b" + PERSONAL + r"\b[^.;]{0,40}\bwe\s+(?:may\s+)?(?:sell|rent)\b",
-    r"\bconstitut\w*\s+(?:a\s+)?[\"“']?(?:sale|selling)\b", r"\bconsidered\s+(?:a\s+)?[\"“']?(?:sale|selling)\b",
+    # "may be considered a sale", "may constitute 'sharing' or the 'sale' of", "may qualify as the sale of".
+    r"\b(?:constitut\w*|considered|deemed|qualify|qualif\w+\s+as|interpreted\s+as)\b[^.;]{0,120}?[\"“']?\b(?:sales?|selling)\b[\"”']?",
     r"\bsale\s+of\s+(?:your\s+)?personal\b")
 # Things that aren't personal data: "we do not sell products to children" is not about your data.
 NOT_DATA = r"(?![^.;]{0,40}\b(?:products?|goods|items|merchandise|tickets|services|alcohol|tobacco)\b)"
+# A denial about one narrow kind of data is not a denial that they sell your data:
+# "we will not sell your phone number", "text opt-in data will not be sold", "we don't sell data of anyone under 16".
+# A denial that also names your information broadly ("name, address and phone number") is still a real no.
+NARROW_DATA = re.compile(r"\b(?:phone\s+numbers?|text\s+messag\w*|sms|opt-?in\s+(?:data|consent)|health\s+(?:data|information)|"
+                         r"sensitive\s+(?:personal\s+)?(?:data|information)|biometric)\b", I)
+BROAD_DATA = re.compile(r"\b(?:personal(?:ly)?\s+(?:data|information|identifiable)|your\s+(?:information|data|details)|names?|"
+                        r"(?:postal|mailing|home)?\s*address(?:es)?\b(?!\s*(?:book|bar)))", I)
+AGE_ONLY = re.compile(r"\b(?:under|younger\s+than|below)\s+(?:the\s+age\s+of\s+)?(?:13|16|18|thirteen|sixteen|eighteen)\b", I)
+
+
+def _narrow_denial(probe):
+    return bool(AGE_ONLY.search(probe) or (NARROW_DATA.search(probe) and not BROAD_DATA.search(probe)))
+# "We do not sell for money" or "as the term is commonly understood": a hedged no, so it never outweighs a yes.
+HEDGED_DENIAL = re.compile(r"\bfor\s+(?:money|monetary|cash)|\bin\s+exchange\s+for\s+money|\bin\s+the\s+traditional\s+sense|"
+                           r"\bas\s+(?:that|the)\s+term\s+is\s+(?:commonly|generally|traditionally)\s+understood", I)
+# The user sells something ("if you sell something through us"): not the company selling your data.
+USER_SELLS = re.compile(r"\b(?:you|users?|sellers?|merchants?)\s+(?:\w+\s+)?(?:sell|rent)\b", I)
+WE_SELL = re.compile(r"\b(?:we|us|our)\b[^.;]{0,25}\b(?:sell|rent)", I)
 SALE_DENIED = _rx(
-    NOT + r"\s+(?:and\s+will\s+not\s+)?(?:[\w,]+\s+){0,3}(?:sell|rent)\w*\b" + NOT_DATA,
+    NOT + r"\s+(?:and\s+will\s+not\s+)?(?:[\w,“”\"']+\s+){0,3}[\"“']?(?:sell|rent)\w*\b" + NOT_DATA,
+    r"\bnot\s+(?:based\s+on|from|by)\s+selling\b",
     r"\bnot\s+(?:be\s+|been\s+)?(?:[\w,]+\s+){0,3}(?:sold|rented)\b",
     r"\bnot\s+(?:authori[sz]ed|permitted|allowed)\s+to\s+(?:[\w,]+\s+){0,3}(?:sell|rent)\b",
     r"\b(?:restricted|prohibited)\s+from\s+(?:[\w,]+\s+){0,3}(?:selling|renting)\b",
@@ -120,6 +140,11 @@ def sale(sents):
             continue
         probe = LINK_NAMES.sub(" ", text)
         denial = next((m for rx in SALE_DENIED for m in [rx.search(probe)] if m), None)
+        if denial and (_narrow_denial(probe) or HEDGED_DENIAL.search(probe)):
+            # A no about phone numbers or minors, or a no "for money": not a general no. A yes elsewhere still counts.
+            if any(rx.search(probe[denial.end():]) for rx in SALE_FOUND):
+                found.append(evidence)
+            continue
         if denial:
             before, after = probe[:denial.start()], probe[denial.end():]
             late, early = EXCEPTION.search(after), EXCEPTION.search(before)
@@ -127,7 +152,7 @@ def sale(sents):
             kind = (_exception_kind(after[late.start():]) if late else
                     _exception_kind(before[early.start():]) if early else "denied")
             {"found": found, "denied": denied, "exceptions": exceptions, "consent": consent}[kind].append(evidence)
-        elif any(rx.search(probe) for rx in SALE_FOUND):
+        elif any(rx.search(probe) for rx in SALE_FOUND) and not (USER_SELLS.search(probe) and not WE_SELL.search(probe)):
             found.append(evidence)
     if found:
         return _verdict("sale", "found", found, denied + consent)
@@ -149,13 +174,30 @@ LOOKBACK = re.compile(r"\b(?:in|during|over|for)\s+the\s+(?:past|prior|preceding
 RESPONSE = re.compile(r"\b(?:respond|response|reply|replies|process\s+your\s+request)\b", I)
 PERIOD = re.compile(r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve|eighteen|twenty[- ]four|thirty|sixty|ninety)"
                     r"\s*(?:\(\d+\)\s*)?(?:days?|weeks?|months?|years?)\b", I)
-FOREVER = re.compile(r"\b(?:indefinitely|forever|permanently|without\s+(?:a\s+)?time\s+limit|for\s+an\s+unlimited\s+(?:time|period))\b", I)
+FOREVER = re.compile(r"\b(?:indefinitely|forever|permanently|without\s+(?:a\s+)?time\s+limit|for\s+an\s+(?:unlimited|indefinite)\s+(?:time|period))\b", I)
+# "Permanently delete", "erased forever", "it's gone forever": about deleting, the opposite of keeping.
+# "Stored permanently in the memory of the device": the device, not the company.
+NOT_KEEPING = re.compile(r"\b(?:permanently|forever|irreversibly)\s+(?:and\s+\w+\s+)?(?:delet|eras|remov|destroy|purg|anonymi[sz])\w*|"
+                         r"\b(?:delet|eras|remov|destroy|purg)\w*\b[^.;]{0,30}\b(?:permanently|forever)\b|\bgone\s+forever\b|"
+                         r"\b(?:stored|kept|saved)\s+permanently\s+(?:on|in)\b[^.;]{0,30}\bdevice\b", I)
 VAGUE = re.compile(r"\b(?:as\s+long\s+as|for\s+the\s+(?:period|time)\s+(?:necessary|needed|required)|no\s+longer\s+than\s+(?:is\s+)?necessary|"
                    r"as\s+(?:needed|necessary|required)|until\s+(?:you|it\s+is\s+no\s+longer))\b", I)
 CHANGE = re.compile(r"\b(?:chang\w*|updat\w*|modif\w*|revis\w*|amend\w*)\b", I)
 POLICY = re.compile(r"\b(?:policy|policies|statement|notice|terms)\b", I)
-NOTIFY = re.compile(r"\b(?:notify|notifying|inform|email|e-mail|alert|contact)\w*\s+you\b|\b(?:prior|advance|prominent)\s+notice\b|"
-                    r"\bnotice\s+(?:to\s+you|by\s+email)\b|\bask\s+for\s+your\s+consent\b", I)
+NOTIFY = re.compile(r"\b(?:notify|notifying|inform|email|e-mail|alert|contact)\w*\s+(?:you|users|registered\s+users|members)\b|"
+                    r"\b(?:prior|advance|prominent|reasonable\s+prior)\s+notice\b|\bnotice\s+(?:to\s+you|by\s+email)\b|"
+                    r"\bask\s+for\s+your\s+consent\b|\blet\s+you\s+know\b|\bnotified\s+to\s+you\b|\balert\s+you\b|"
+                    r"\b(?:by|via)\s+(?:sending\s+you\s+an?\s+)?(?:e-?mail|in-app|push\s+notification|a\s+notification)\b|"
+                    r"\bsend(?:ing)?\s+you\s+(?:an?\s+)?(?:e-?mail|notification|notice)\b", I)
+# A notice that is only possible, only legal boilerplate, or only the updated date on the page: still "posted only".
+WEAK_NOTICE = re.compile(r"\b(?:may|might|can)\s+(?:also\s+)?(?:elect\s+to\s+|choose\s+to\s+)?(?:provide|send|notify|give|post|inform)\b|"
+                         r"\bin\s+some\s+cases\b|\bwhere\s+(?:expressly\s+)?required\s+by\s+(?:applicable\s+)?(?:\w+\s+)?laws?\b|"
+                         r"\bif\s+possible\b|\battempt\s+to\b|\bnotif\w*\s+you\s+by\s+(?:updating|revising|changing|posting)\b|"
+                         r"\b(?:providing|provide)\s+any\s+notice\s+required\b", I)
+# The policy says it can change, with no notice described: the reader is never told (rule C).
+POSTED = re.compile(r"\b(?:we|us)\b[^.;]{0,30}\b(?:may|will|can|reserve\s+the\s+right\s+to)\b[^.;]{0,40}\b(?:chang|updat|modif|revis|amend)\w*|"
+                    r"\b(?:revise|update|change)\s+the\s+(?:[\"“']?(?:last\s+)?(?:updated|effective|revised)[\"”']?\s+)?date\b|"
+                    r"\b(?:effective|take\s+effect)\b[^.;]{0,30}\b(?:post|publish)\w*\b|\bpost(?:ing)?\s+(?:the\s+)?(?:revised|updated|new)\b", I)
 SILENT_CHANGE = re.compile(r"\bwithout\s+(?:prior\s+|advance\s+|any\s+)?(?:notice|notifying|notification)\b|"
                            r"\b(?:continued|continuing)\s+use\b[^.;]{0,100}\b(?:accept\w*|agree\w*|consent\w*|acknowledg\w*|bound)\b", I)
 
@@ -250,7 +292,8 @@ def retention(sents):
     for seg, a, b, text in sents:
         if not RETAIN.search(text) or RESPONSE.search(text):
             continue
-        if FOREVER.search(text) and not re.search(NOT + r"\b[^.;]{0,40}\b(?:indefinitely|forever|permanently)", text, I):
+        kept = NOT_KEEPING.sub(" ", text)
+        if FOREVER.search(kept) and not re.search(NOT + r"\b[^.;]{0,40}\b(?:indefinitely|forever|permanently)", kept, I):
             hits["forever"].append(_evidence(seg, a, b, text))
         elif PERIOD.search(LOOKBACK.sub(" ", text)):
             hits["limit"].append(_evidence(seg, a, b, text))
@@ -267,17 +310,22 @@ def retention(sents):
 
 
 def changes(sents):
-    silent, notify = [], []
+    silent, notify, posted = [], [], []
     for seg, a, b, text in sents:
         if not (CHANGE.search(text) and POLICY.search(text)):
             continue
         if SILENT_CHANGE.search(text):
             silent.append(_evidence(seg, a, b, text))
-        elif NOTIFY.search(text):
+        elif NOTIFY.search(text) and not WEAK_NOTICE.search(text):
             notify.append(_evidence(seg, a, b, text))
+        elif NOTIFY.search(text) or WEAK_NOTICE.search(text) or POSTED.search(text):
+            posted.append(_evidence(seg, a, b, text))
     if silent:
         return _verdict("changes", "silent", silent, notify)
-    return _verdict("changes", "notify", notify) if notify else _verdict("changes", "missing", [])
+    if notify:
+        return _verdict("changes", "notify", notify)
+    # Changes are described but nobody is told directly: the same as changing it without telling you.
+    return _verdict("changes", "silent", posted) if posted else _verdict("changes", "missing", [])
 
 
 # ---------- "What you can do": links, addresses and settings the policy itself gives ----------
