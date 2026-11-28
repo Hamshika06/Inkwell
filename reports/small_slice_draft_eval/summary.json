@@ -1,0 +1,184 @@
+{
+  "report_version": "1.2.0",
+  "labels": "data/test_policies/labels_small_draft.csv",
+  "policies": 15,
+  "questions": {
+    "sale": {
+      "accuracy": 0.533,
+      "baseline": 0.467,
+      "baseline_answer": "Says they don't",
+      "macro_f1": 0.52,
+      "evidence_hit": 0.538,
+      "label_counts": {
+        "Says they don't": 7,
+        "Only if the company is sold": 5,
+        "Not mentioned": 2,
+        "Yes": 1
+      },
+      "card_counts": {
+        "Says they don't": 4,
+        "Yes": 6,
+        "Only if the company is sold": 3,
+        "Not mentioned": 2
+      },
+      "mistakes": {
+        "Says they don't -> Yes": 3,
+        "Only if the company is sold -> Yes": 2,
+        "Says they don't -> Not mentioned": 1,
+        "Not mentioned -> Says they don't": 1
+      }
+    },
+    "ads": {
+      "accuracy": 0.8,
+      "baseline": 0.533,
+      "baseline_answer": "Not mentioned",
+      "macro_f1": 0.703,
+      "evidence_hit": 0.286,
+      "label_counts": {
+        "Says they don't": 3,
+        "Not mentioned": 8,
+        "Yes": 4
+      },
+      "card_counts": {
+        "Yes": 5,
+        "Not mentioned": 9,
+        "Says they don't": 1
+      },
+      "mistakes": {
+        "Says they don't -> Yes": 2,
+        "Yes -> Not mentioned": 1
+      }
+    },
+    "sharing": {
+      "accuracy": 0.933,
+      "baseline": 0.933,
+      "baseline_answer": "Yes",
+      "macro_f1": 0.654,
+      "evidence_hit": 0.333,
+      "label_counts": {
+        "Yes": 14,
+        "Says they don't": 1
+      },
+      "card_counts": {
+        "Not mentioned": 1,
+        "Yes": 13,
+        "Says they don't": 1
+      },
+      "mistakes": {
+        "Yes -> Not mentioned": 1
+      }
+    },
+    "location": {
+      "accuracy": 0.667,
+      "baseline": 0.533,
+      "baseline_answer": "Not mentioned",
+      "macro_f1": 0.603,
+      "evidence_hit": 0.143,
+      "label_counts": {
+        "Yes": 7,
+        "Not mentioned": 8
+      },
+      "card_counts": {
+        "Not mentioned": 13,
+        "Yes": 2
+      },
+      "mistakes": {
+        "Yes -> Not mentioned": 5
+      }
+    },
+    "retention": {
+      "accuracy": 0.533,
+      "baseline": 0.4,
+      "baseline_answer": "No clear time limit",
+      "macro_f1": 0.456,
+      "evidence_hit": 0.667,
+      "label_counts": {
+        "No clear time limit": 6,
+        "Time limit for some data only": 6,
+        "States a time limit": 1,
+        "Keeps some data indefinitely": 2
+      },
+      "card_counts": {
+        "No clear time limit": 3,
+        "Time limit for some data only": 6,
+        "Not mentioned": 2,
+        "States a time limit": 3,
+        "Keeps some data indefinitely": 1
+      },
+      "mistakes": {
+        "No clear time limit -> Time limit for some data only": 2,
+        "Time limit for some data only -> Not mentioned": 1,
+        "Time limit for some data only -> States a time limit": 1,
+        "No clear time limit -> Not mentioned": 1,
+        "No clear time limit -> States a time limit": 1,
+        "Keeps some data indefinitely -> No clear time limit": 1
+      }
+    },
+    "delete": {
+      "accuracy": 0.667,
+      "baseline": 0.933,
+      "baseline_answer": "Yes",
+      "macro_f1": 0.372,
+      "evidence_hit": 0.714,
+      "label_counts": {
+        "Yes": 14,
+        "Not mentioned": 1
+      },
+      "card_counts": {
+        "Yes": 9,
+        "Says you can't": 1,
+        "Not mentioned": 5
+      },
+      "mistakes": {
+        "Yes -> Not mentioned": 4,
+        "Yes -> Says you can't": 1
+      }
+    },
+    "optout": {
+      "accuracy": 0.8,
+      "baseline": 0.933,
+      "baseline_answer": "Yes",
+      "macro_f1": 0.64,
+      "evidence_hit": 0.643,
+      "label_counts": {
+        "Yes": 14,
+        "Not mentioned": 1
+      },
+      "card_counts": {
+        "Not mentioned": 4,
+        "Yes": 11
+      },
+      "mistakes": {
+        "Yes -> Not mentioned": 3
+      }
+    },
+    "changes": {
+      "accuracy": 0.533,
+      "baseline": 0.6,
+      "baseline_answer": "Can change it without telling you",
+      "macro_f1": 0.514,
+      "evidence_hit": 0.308,
+      "label_counts": {
+        "Can change it without telling you": 9,
+        "Not mentioned": 2,
+        "Yes, they'll tell you": 4
+      },
+      "card_counts": {
+        "Can change it without telling you": 8,
+        "Not mentioned": 4,
+        "Yes, they'll tell you": 3
+      },
+      "mistakes": {
+        "Yes, they'll tell you -> Can change it without telling you": 3,
+        "Can change it without telling you -> Yes, they'll tell you": 2,
+        "Can change it without telling you -> Not mentioned": 2
+      }
+    }
+  },
+  "overall": {
+    "accuracy": 0.683,
+    "baseline": 0.666,
+    "macro_f1_mean": 0.558,
+    "macro_f1_mean_varied_questions": 0.497
+  }
+}
