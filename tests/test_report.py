@@ -77,6 +77,39 @@ class TestSetFixTests(unittest.TestCase):
         self.assertEqual(state("Contact us with questions.", "changes"), "missing")
 
 
+class SmallCompanyFixTests(unittest.TestCase):
+    """Wording from small-company and template policies (report 1.3.0)."""
+
+    def test_sale(self):
+        self.assertEqual(sale("We make money by selling software, not by mining your personal information."), "missing")
+        self.assertEqual(sale("There is no need or reason to sell, rent or give away any of your data."), "denied")
+        self.assertEqual(sale("This table shows whether we disclose, sell, or share that information to third parties."), "missing")
+
+    def test_delete(self):
+        self.assertEqual(state("If you choose to delete your account, all your data will be removed.", "delete"), "found")
+        self.assertEqual(state("To request removal of your personal information, email us.", "delete"), "found")
+        self.assertEqual(state("You may ask us to delete your data, but we cannot delete data we are legally required to keep.", "delete"), "found")
+        self.assertEqual(state("We cannot delete your posts once they are shared.", "delete"), "denied")
+
+    def test_location_and_optout(self):
+        self.assertEqual(state("We collect your browser type, operating system and country.", "location"), "found")
+        self.assertEqual(state("Your data may be transferred to another country.", "location"), "missing")
+        self.assertEqual(state("You may object at any time to the processing of your data.", "optout"), "found")
+        self.assertEqual(state("You can disable this tracking on the settings page.", "optout"), "found")
+
+    def test_changes(self):
+        self.assertEqual(state("This privacy policy may be updated and a new version will be published on our website.", "changes"), "silent")
+        self.assertEqual(state("We may change this privacy policy. We will notify you of any changes.", "changes"), "notify")
+        self.assertEqual(state("If the policy changes in a significant way, we will provide a notice on our website.", "changes"), "notify")
+        self.assertEqual(state("If we change this policy, we will take appropriate measures to inform you.", "changes"), "silent")
+
+    def test_retention_ignores_ages_and_cookies(self):
+        self.assertEqual(state("We delete data from users under 18 years of age.", "retention"), "missing")
+        self.assertEqual(state("The cart cookie is persistent for 2 weeks and stores your session.", "retention"), "missing")
+        self.assertEqual(state("How long we retain your data depends on different factors.", "retention"), "vague")
+        self.assertEqual(state("We keep invoices for 7 years.", "retention"), "limit")
+
+
 class PlanTests(unittest.TestCase):
     TEXT = ("Acme Privacy Policy\n\nWe share your information with advertising partners for targeted ads.\n\n"
             "We collect your precise location.\n\nYou can opt out at https://acme.example/choices.\n\n"

@@ -4,7 +4,7 @@
       "answers_changed": 0,
       "share_changed": 0.0,
       "accuracy": NaN,
-      "slowest_seconds": 0.07,
+      "slowest_seconds": 0.09,
       "changed_by_question": {},
       "examples": []
     },
@@ -12,27 +12,29 @@
       "answers_changed": 0,
       "share_changed": 0.0,
       "accuracy": NaN,
-      "slowest_seconds": 0.08,
+      "slowest_seconds": 0.1,
       "changed_by_question": {},
       "examples": []
     },
     "one_line": {
-      "answers_changed": 1,
-      "share_changed": 0.006,
+      "answers_changed": 2,
+      "share_changed": 0.017,
       "accuracy": NaN,
-      "slowest_seconds": 0.07,
+      "slowest_seconds": 0.09,
       "changed_by_question": {
-        "sharing": 1
+        "sharing": 1,
+        "changes": 1
       },
       "examples": [
-        "P41 sharing: 'Not mentioned' -> 'Yes'"
+        "P41 sharing: 'Not mentioned' -> 'Yes'",
+        "P53 changes: 'Can change it without telling you' -> \"Yes, they'll tell you\""
       ]
     },
     "html": {
       "answers_changed": 0,
       "share_changed": 0.0,
       "accuracy": NaN,
-      "slowest_seconds": 0.07,
+      "slowest_seconds": 0.09,
       "changed_by_question": {},
       "examples": []
     },
@@ -40,7 +42,7 @@
       "answers_changed": 0,
       "share_changed": 0.0,
       "accuracy": NaN,
-      "slowest_seconds": 0.07,
+      "slowest_seconds": 0.09,
       "changed_by_question": {},
       "examples": []
     },
@@ -48,7 +50,7 @@
       "answers_changed": 0,
       "share_changed": 0.0,
       "accuracy": NaN,
-      "slowest_seconds": 0.15,
+      "slowest_seconds": 0.17,
       "changed_by_question": {},
       "examples": []
     },
@@ -56,7 +58,7 @@
       "answers_changed": 0,
       "share_changed": 0.0,
       "accuracy": NaN,
-      "slowest_seconds": 0.08,
+      "slowest_seconds": 0.1,
       "changed_by_question": {},
       "examples": []
     },
@@ -64,7 +66,7 @@
       "answers_changed": 0,
       "share_changed": 0.0,
       "accuracy": NaN,
-      "slowest_seconds": 0.08,
+      "slowest_seconds": 0.09,
       "changed_by_question": {},
       "examples": []
     }
@@ -107,17 +109,17 @@
     },
     "emoji_and_symbols": {
       "error": null,
-      "seconds": 0.0,
+      "seconds": 0.01,
       "answers_given": {}
     },
     "binary_junk": {
       "error": null,
-      "seconds": 0.05,
+      "seconds": 0.06,
       "answers_given": {}
     },
     "long_single_line": {
       "error": null,
-      "seconds": 2.21,
+      "seconds": 2.48,
       "answers_given": {
         "ads": "Yes",
         "sharing": "Yes"
@@ -125,14 +127,14 @@
     },
     "many_short_lines": {
       "error": null,
-      "seconds": 5.06,
+      "seconds": 3.66,
       "answers_given": {
         "changes": "Can change it without telling you"
       }
     },
     "no_punctuation": {
       "error": null,
-      "seconds": 0.71,
+      "seconds": 0.85,
       "answers_given": {
         "sharing": "Yes",
         "retention": "No clear time limit",
@@ -140,7 +142,5 @@
       }
     }
   },
-  "failures": [
-    "edge many_short_lines: took 5.1s"
-  ]
+  "failures": []
 }
