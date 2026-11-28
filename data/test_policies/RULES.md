@@ -55,7 +55,9 @@ G. Data deleted a fixed time after you close your account, but kept while the ac
    open. Currently mixed: P19 Lose It! "States a time limit"; P20 Nike, P38 Dropbox, P40 Bumble
    "Time limit for some data only"; P17 Strava, P24 Vimeo "No clear time limit".
 H. No sale statement, but ad data is shared with partners (P06 Uber, P18 Peloton, P24 Vimeo,
-   P37 Substack, P39 Letterboxd). Currently: "Not mentioned".
+   P37 Substack, P39 Letterboxd). Settled for policies with a merger clause: rule 3 applies,
+   so these (and P17 Strava) are "Only if the company is sold", like P10 Deezer. Still open:
+   should ad-partner sharing itself count as a sale (Yes)?
 I. A deletion right only for one group of users, such as teen accounts (P33 Venmo).
    Currently: "Not mentioned".
 

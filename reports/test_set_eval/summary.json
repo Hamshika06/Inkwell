@@ -4,16 +4,16 @@
   "policies": 40,
   "questions": {
     "sale": {
-      "accuracy": 0.65,
+      "accuracy": 0.725,
       "baseline": 0.65,
       "baseline_answer": "Yes",
-      "macro_f1": 0.297,
-      "evidence_hit": 0.364,
+      "macro_f1": 0.477,
+      "evidence_hit": 0.385,
       "label_counts": {
         "Yes": 26,
-        "Not mentioned": 7,
-        "Only if the company is sold": 1,
+        "Only if the company is sold": 7,
         "Says they don't, with exceptions": 2,
+        "Not mentioned": 1,
         "Says they don't": 4
       },
       "card_counts": {
@@ -25,11 +25,10 @@
       },
       "mistakes": {
         "Yes -> Says they don't": 3,
-        "Not mentioned -> Only if the company is sold": 3,
-        "Not mentioned -> Says they don't": 2,
+        "Only if the company is sold -> Says they don't": 2,
         "Says they don't -> Yes": 2,
         "Says they don't, with exceptions -> Says they don't": 1,
-        "Not mentioned -> Only if you agree": 1,
+        "Only if the company is sold -> Only if you agree": 1,
         "Says they don't, with exceptions -> Yes": 1,
         "Yes -> Only if the company is sold": 1
       }
@@ -174,9 +173,9 @@
     }
   },
   "overall": {
-    "accuracy": 0.797,
+    "accuracy": 0.806,
     "baseline": 0.838,
-    "macro_f1_mean": 0.441,
-    "macro_f1_mean_varied_questions": 0.299
+    "macro_f1_mean": 0.463,
+    "macro_f1_mean_varied_questions": 0.359
   }
 }
