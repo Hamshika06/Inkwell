@@ -92,3 +92,8 @@ Bellroy. Label them with the same rules into labels.csv.
 
 P56–P60 are held back: do not look at the report card's answers on them while fixing rules.
 Score them only at the end, to get an honest number for policies the rules weren't tuned on.
+
+Draft labels: P41–P55 in `labels_small_draft.csv`, P56–P60 in `labels_holdout_draft.csv` (both
+"AI draft", to be checked). Report 1.3.0 scored 0.78 on P56–P60 (baseline 0.80), against 0.94 on
+P41–P55, which the rules were tuned on. Don't fix rules from the P56–P60 errors; once they're
+used for fixing, collect a new held-back set.
