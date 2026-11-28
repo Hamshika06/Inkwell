@@ -41,6 +41,10 @@ C. "Changes posted on this page" with no other notice: "Can change it without te
    Answer "Yes, they'll tell you" only for an email, in-app message or banner.
 D. The proof needs two sentences: put the main one in proof and the other in the note.
 E. Location from IP address only: answer Yes and add the note "approximate only".
+J. Data kept "unless and until you ask us to delete it" (Shopify template; P55 Brooklinen,
+   P57 Ugmonk): "No clear time limit", not "Keeps some data indefinitely". Use "indefinitely"
+   only when the policy says indefinitely, forever or permanently (P48 Panic). Decided by
+   Hamshika, 2026-11-28.
 
 ## Decisions still open (agree before tagging test-set-v1)
 
@@ -93,7 +97,7 @@ Bellroy. Label them with the same rules into labels.csv.
 P56–P60 are held back: do not look at the report card's answers on them while fixing rules.
 Score them only at the end, to get an honest number for policies the rules weren't tuned on.
 
-Draft labels: P41–P55 in `labels_small_draft.csv`, P56–P60 in `labels_holdout_draft.csv` (both
-"AI draft", to be checked). Report 1.3.0 scored 0.78 on P56–P60 (baseline 0.80), against 0.94 on
-P41–P55, which the rules were tuned on. Don't fix rules from the P56–P60 errors; once they're
+Labels: P41–P55 in `labels_small_draft.csv`, P56–P60 in `labels_holdout_draft.csv`. Drafted by
+AI and checked by Hamshika (2026-11-28); only the two decision-J rows were changed. Report 1.3.0
+scored 0.80 on P56–P60 (baseline 0.82), against 0.95 on P41–P55, which the rules were tuned on. Don't fix rules from the P56–P60 errors; once they're
 used for fixing, collect a new held-back set.

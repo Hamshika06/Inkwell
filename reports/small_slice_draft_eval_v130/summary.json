@@ -82,16 +82,16 @@
       "mistakes": {}
     },
     "retention": {
-      "accuracy": 0.8,
-      "baseline": 0.4,
+      "accuracy": 0.867,
+      "baseline": 0.467,
       "baseline_answer": "No clear time limit",
-      "macro_f1": 0.667,
+      "macro_f1": 0.751,
       "evidence_hit": 0.867,
       "label_counts": {
-        "No clear time limit": 6,
+        "No clear time limit": 7,
         "Time limit for some data only": 6,
         "States a time limit": 1,
-        "Keeps some data indefinitely": 2
+        "Keeps some data indefinitely": 1
       },
       "card_counts": {
         "No clear time limit": 6,
@@ -102,8 +102,7 @@
       },
       "mistakes": {
         "Time limit for some data only -> Not mentioned": 1,
-        "No clear time limit -> Time limit for some data only": 1,
-        "Keeps some data indefinitely -> No clear time limit": 1
+        "No clear time limit -> Time limit for some data only": 1
       }
     },
     "delete": {
@@ -158,9 +157,9 @@
     }
   },
   "overall": {
-    "accuracy": 0.942,
-    "baseline": 0.666,
-    "macro_f1_mean": 0.882,
-    "macro_f1_mean_varied_questions": 0.835
+    "accuracy": 0.95,
+    "baseline": 0.675,
+    "macro_f1_mean": 0.892,
+    "macro_f1_mean_varied_questions": 0.863
   }
 }
