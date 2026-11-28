@@ -1,0 +1,149 @@
+{
+  "part1": {
+    "clean": {
+      "answers_changed": 0,
+      "share_changed": 0.0,
+      "accuracy": 0.9,
+      "slowest_seconds": 0.22,
+      "changed_by_question": {},
+      "examples": []
+    },
+    "no_blank_lines": {
+      "answers_changed": 0,
+      "share_changed": 0.0,
+      "accuracy": 0.9,
+      "slowest_seconds": 0.23,
+      "changed_by_question": {},
+      "examples": []
+    },
+    "one_line": {
+      "answers_changed": 4,
+      "share_changed": 0.013,
+      "accuracy": 0.887,
+      "slowest_seconds": 0.22,
+      "changed_by_question": {
+        "sale": 1,
+        "retention": 2,
+        "changes": 1
+      },
+      "examples": [
+        "P06 sale: 'Only if the company is sold' -> 'Yes'",
+        "P14 retention: 'No clear time limit' -> 'Time limit for some data only'",
+        "P23 changes: 'Can change it without telling you' -> \"Yes, they'll tell you\"",
+        "P30 retention: 'No clear time limit' -> 'Time limit for some data only'"
+      ]
+    },
+    "html": {
+      "answers_changed": 0,
+      "share_changed": 0.0,
+      "accuracy": 0.9,
+      "slowest_seconds": 0.23,
+      "changed_by_question": {},
+      "examples": []
+    },
+    "page_junk": {
+      "answers_changed": 0,
+      "share_changed": 0.0,
+      "accuracy": 0.9,
+      "slowest_seconds": 0.23,
+      "changed_by_question": {},
+      "examples": []
+    },
+    "pasted_twice": {
+      "answers_changed": 0,
+      "share_changed": 0.0,
+      "accuracy": 0.9,
+      "slowest_seconds": 0.48,
+      "changed_by_question": {},
+      "examples": []
+    },
+    "straight_quotes": {
+      "answers_changed": 0,
+      "share_changed": 0.0,
+      "accuracy": 0.9,
+      "slowest_seconds": 0.22,
+      "changed_by_question": {},
+      "examples": []
+    },
+    "windows_endings": {
+      "answers_changed": 0,
+      "share_changed": 0.0,
+      "accuracy": 0.9,
+      "slowest_seconds": 0.22,
+      "changed_by_question": {},
+      "examples": []
+    }
+  },
+  "part2": {
+    "empty": {
+      "error": null,
+      "seconds": 0.0,
+      "answers_given": {}
+    },
+    "spaces": {
+      "error": null,
+      "seconds": 0.0,
+      "answers_given": {}
+    },
+    "one_word": {
+      "error": null,
+      "seconds": 0.0,
+      "answers_given": {}
+    },
+    "recipe": {
+      "error": null,
+      "seconds": 0.0,
+      "answers_given": {}
+    },
+    "cookie_banner": {
+      "error": null,
+      "seconds": 0.0,
+      "answers_given": {}
+    },
+    "terms_of_service": {
+      "error": null,
+      "seconds": 0.0,
+      "answers_given": {}
+    },
+    "spanish": {
+      "error": null,
+      "seconds": 0.0,
+      "answers_given": {}
+    },
+    "emoji_and_symbols": {
+      "error": null,
+      "seconds": 0.0,
+      "answers_given": {}
+    },
+    "binary_junk": {
+      "error": null,
+      "seconds": 0.04,
+      "answers_given": {}
+    },
+    "long_single_line": {
+      "error": null,
+      "seconds": 1.99,
+      "answers_given": {
+        "ads": "Yes",
+        "sharing": "Yes"
+      }
+    },
+    "many_short_lines": {
+      "error": null,
+      "seconds": 3.05,
+      "answers_given": {
+        "changes": "Can change it without telling you"
+      }
+    },
+    "no_punctuation": {
+      "error": null,
+      "seconds": 0.74,
+      "answers_given": {
+        "sharing": "Yes",
+        "retention": "No clear time limit",
+        "optout": "Yes"
+      }
+    }
+  },
+  "failures": []
+}

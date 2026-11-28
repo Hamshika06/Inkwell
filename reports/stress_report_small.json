@@ -1,0 +1,146 @@
+{
+  "part1": {
+    "clean": {
+      "answers_changed": 0,
+      "share_changed": 0.0,
+      "accuracy": NaN,
+      "slowest_seconds": 0.07,
+      "changed_by_question": {},
+      "examples": []
+    },
+    "no_blank_lines": {
+      "answers_changed": 0,
+      "share_changed": 0.0,
+      "accuracy": NaN,
+      "slowest_seconds": 0.08,
+      "changed_by_question": {},
+      "examples": []
+    },
+    "one_line": {
+      "answers_changed": 1,
+      "share_changed": 0.006,
+      "accuracy": NaN,
+      "slowest_seconds": 0.07,
+      "changed_by_question": {
+        "sharing": 1
+      },
+      "examples": [
+        "P41 sharing: 'Not mentioned' -> 'Yes'"
+      ]
+    },
+    "html": {
+      "answers_changed": 0,
+      "share_changed": 0.0,
+      "accuracy": NaN,
+      "slowest_seconds": 0.07,
+      "changed_by_question": {},
+      "examples": []
+    },
+    "page_junk": {
+      "answers_changed": 0,
+      "share_changed": 0.0,
+      "accuracy": NaN,
+      "slowest_seconds": 0.07,
+      "changed_by_question": {},
+      "examples": []
+    },
+    "pasted_twice": {
+      "answers_changed": 0,
+      "share_changed": 0.0,
+      "accuracy": NaN,
+      "slowest_seconds": 0.15,
+      "changed_by_question": {},
+      "examples": []
+    },
+    "straight_quotes": {
+      "answers_changed": 0,
+      "share_changed": 0.0,
+      "accuracy": NaN,
+      "slowest_seconds": 0.08,
+      "changed_by_question": {},
+      "examples": []
+    },
+    "windows_endings": {
+      "answers_changed": 0,
+      "share_changed": 0.0,
+      "accuracy": NaN,
+      "slowest_seconds": 0.08,
+      "changed_by_question": {},
+      "examples": []
+    }
+  },
+  "part2": {
+    "empty": {
+      "error": null,
+      "seconds": 0.0,
+      "answers_given": {}
+    },
+    "spaces": {
+      "error": null,
+      "seconds": 0.0,
+      "answers_given": {}
+    },
+    "one_word": {
+      "error": null,
+      "seconds": 0.0,
+      "answers_given": {}
+    },
+    "recipe": {
+      "error": null,
+      "seconds": 0.0,
+      "answers_given": {}
+    },
+    "cookie_banner": {
+      "error": null,
+      "seconds": 0.0,
+      "answers_given": {}
+    },
+    "terms_of_service": {
+      "error": null,
+      "seconds": 0.0,
+      "answers_given": {}
+    },
+    "spanish": {
+      "error": null,
+      "seconds": 0.0,
+      "answers_given": {}
+    },
+    "emoji_and_symbols": {
+      "error": null,
+      "seconds": 0.0,
+      "answers_given": {}
+    },
+    "binary_junk": {
+      "error": null,
+      "seconds": 0.05,
+      "answers_given": {}
+    },
+    "long_single_line": {
+      "error": null,
+      "seconds": 2.21,
+      "answers_given": {
+        "ads": "Yes",
+        "sharing": "Yes"
+      }
+    },
+    "many_short_lines": {
+      "error": null,
+      "seconds": 5.06,
+      "answers_given": {
+        "changes": "Can change it without telling you"
+      }
+    },
+    "no_punctuation": {
+      "error": null,
+      "seconds": 0.71,
+      "answers_given": {
+        "sharing": "Yes",
+        "retention": "No clear time limit",
+        "optout": "Yes"
+      }
+    }
+  },
+  "failures": [
+    "edge many_short_lines: took 5.1s"
+  ]
+}

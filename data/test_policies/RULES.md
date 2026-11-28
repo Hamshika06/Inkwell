@@ -82,3 +82,13 @@ Ten test companies (Netflix, Shein, Telegram, Discord, Strava, Nike, Vimeo, Quiz
 Zillow, Dropbox) also appear in the GoPPC training data. Train on
 data/final_combined_fivecls_data_noleak/, made by `python scripts/remove_test_overlap.py`,
 not on the original combined folder.
+
+## Small-company slice (P41–P60)
+
+Twenty policies from small companies: indie software (Plausible, Fathom, Buttondown, Pinboard,
+Kagi, Mullvad, Overcast, Panic, Omni Group, Cultured Code, Simple Analytics, Ghost, Flexibits,
+Carrd) and small Shopify stores (Death Wish Coffee, Tattly, Brooklinen, Ugmonk, Chubbies) plus
+Bellroy. Label them with the same rules into labels.csv.
+
+P56–P60 are held back: do not look at the report card's answers on them while fixing rules.
+Score them only at the end, to get an honest number for policies the rules weren't tuned on.

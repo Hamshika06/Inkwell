@@ -237,20 +237,32 @@ TITLES = {"retention": "Says how long it keeps your data", "changes": "Tells you
 ORDER = ("sale", "ads", "sharing", "location", "retention", "delete", "optout", "changes")
 
 
+# Pasted page source: block tags end a line, so a heading never runs into the next sentence.
+BLOCK_TAG = re.compile(r"</?(?:p|div|br|li|ul|ol|h[1-6]|tr|td|th|table|section|article|header|footer|nav|main|aside|"
+                       r"blockquote|dt|dd|dl|hr|body|html|head|title)\b[^<>]{0,400}>", I)
+SENTENCE_BREAK = re.compile(r"(?<=[.!?])[\"”')\]]*\s+(?=[\"“(\[]?[A-Z0-9•\-])|\n+")
+
+
 def sentences(segments):
-    """Yield (segment, start, end, text) for each sentence, offsets into the submitted text."""
+    """Yield (segment, start, end, text) for each sentence, offsets into the submitted text.
+
+    Boundaries are found on a same-length copy where block tags read as line breaks; the yielded
+    text is always the exact submitted slice, so quotes still match what the user pasted.
+    """
     for seg in segments:
         text, cursor = seg["text"], 0
-        for brk in re.finditer(r"(?<=[.!?])[\"”')\]]*\s+(?=[\"“(\[]?[A-Z0-9•\-])|\n+", text):
-            yield from _piece(seg, text, cursor, brk.start())
+        layout = BLOCK_TAG.sub(lambda m: "\n" * len(m.group()), text) if "<" in text else text
+        for brk in SENTENCE_BREAK.finditer(layout):
+            yield from _piece(seg, text, cursor, brk.start(), layout)
             cursor = brk.end()
-        yield from _piece(seg, text, cursor, len(text))
+        yield from _piece(seg, text, cursor, len(text), layout)
 
 
-def _piece(seg, text, a, b):
-    while a < b and text[a].isspace():
+def _piece(seg, text, a, b, layout=None):
+    layout = text if layout is None else layout
+    while a < b and layout[a].isspace():
         a += 1
-    while b > a and text[b - 1].isspace():
+    while b > a and layout[b - 1].isspace():
         b -= 1
     if b - a > 3:
         yield seg, seg["start"] + a, seg["start"] + b, text[a:b]
