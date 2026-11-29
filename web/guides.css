@@ -1,8 +1,6 @@
 /* Guides page: "Behind the I agree button". Five topic circles on a trail; clicking one shows what the topic
    means, how it reads in a policy, and how Inkwell helps. Built on base.css + home.css tokens. */
 
-/* An ink-blue fountain-pen nib cursor for the topic circles (tip at the lower left, which is the click point). */
-:root { --g-nib: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg transform='rotate(45 16 16)'%3E%3Cpath d='M16 30 L9.5 15 C9.5 9.5 12.5 5.5 16 2.5 C19.5 5.5 22.5 9.5 22.5 15 Z' fill='%231b2a8c' stroke='white' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M16 29 V17.5' stroke='white' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='15.5' r='1.8' fill='white'/%3E%3C/g%3E%3C/svg%3E") 6 26, pointer; }
 :root { --g-hover-line: var(--brand); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g-hover-line: rgba(255, 255, 255, .85); } }
 :root[data-theme="dark"] { --g-hover-line: rgba(255, 255, 255, .85); }
@@ -79,11 +77,11 @@ body.guides {
 .gd-pin::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--brand); opacity: 0; pointer-events: none; }
 .gd-hint { position: absolute; top: 14px; right: 18px; font: 500 12px var(--font-ui); color: var(--text-3); }
 .gd-stop { position: absolute; display: grid; justify-items: center; gap: 8px; width: 180px; padding: 0; border: 0; background: none; color: inherit;
-  text-align: center; cursor: var(--cur-ptr, pointer); transform: translate(-50%, -32px); }
+  text-align: center; cursor: var(--cur); transform: translate(-50%, -32px); }
 .gd-stop.up { transform: translate(-50%, calc(-100% + 32px)); }
 .gd-stop.up .gd-pin { order: 2; }
 .gd-pin { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--surface);
-  border: 2px solid var(--border-strong); box-shadow: var(--shadow); transition: transform .18s, background .18s, box-shadow .18s; cursor: var(--g-nib); }
+  border: 2px solid var(--border-strong); box-shadow: var(--shadow); transition: transform .18s, background .18s, box-shadow .18s; cursor: var(--cur); }
 .gd-pin svg { width: 26px; height: 26px; stroke: var(--brand); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .gd-stop:hover .gd-pin { transform: scale(1.06); }
 .gd-stop:focus-visible { outline: none; }
