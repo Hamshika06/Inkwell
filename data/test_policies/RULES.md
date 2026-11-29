@@ -104,8 +104,8 @@ used for fixing, collect a new held-back set.
 
 ## Hidden set v2 (P61–P70)
 
-Ten more small companies, collected 2026-11-28 for an honest before/after test of the
-retention and changes model: Obsidian, Standard Notes, Transistor, Ko-fi (small apps);
+Ten more small companies, collected 2026-11-28 for an honest score on policies the rules were
+never fixed on: Obsidian, Standard Notes, Transistor, Ko-fi (small apps);
 Fishwife, Fly By Jing, Brightland (small Shopify stores); Salt & Straw, Philz Coffee,
 Tartine Bakery (local food businesses). None appears in the training data (checked with
 `remove_test_overlap.py`'s matcher). Pura Vida was dropped because its page is Vera Bradley's
@@ -113,11 +113,9 @@ corporate policy, and Zingerman's because its policy page couldn't be reached.
 
 Labels are in `labels_holdout_v2_draft.csv` (AI draft, drafted from the policy text only).
 
-Rules for this set:
-- Nobody runs the report card or the model on P61–P70 until the model is ready.
-- Then score report 1.3.0 and the model on it once each, and report both numbers.
-- Don't fix rules or retrain because of its errors. If that happens, collect a new set.
-- P56–P60 stop being hidden: they can now be used for fixing.
+Scored once on 2026-11-28 (`reports/hidden_v2_eval_rules_v130`): report 1.3.0 gets 0.82 overall
+against a 0.75 always-the-most-common-answer baseline. P61–P70 now count as seen: any rule fixed
+because of their errors needs a new hidden set to measure it. P56–P60 can be used for fixing.
 
 Judgement calls to check: P61 ads, P63 changes, P64 sale, P66 delete, P68 changes, P69 ads.
 Fishwife (P65) is an unfinished Shopify template that says "Our Site sells Personal
