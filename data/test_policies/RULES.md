@@ -83,9 +83,8 @@ allowed and every proof is copied exactly from text/Pxx.txt.
 ## Training overlap
 
 Ten test companies (Netflix, Shein, Telegram, Discord, Strava, Nike, Vimeo, Quizlet,
-Zillow, Dropbox) also appear in the GoPPC training data. Train on
-data/final_combined_fivecls_data_noleak/, made by `python scripts/remove_test_overlap.py`,
-not on the original combined folder.
+Zillow, Dropbox) also appear in the GoPPC training data. Remove their rows before training a
+model that will be scored on this test set.
 
 ## Small-company slice (P41–P60)
 
@@ -107,8 +106,7 @@ used for fixing, collect a new held-back set.
 Ten more small companies, collected 2026-11-28 for an honest score on policies the rules were
 never fixed on: Obsidian, Standard Notes, Transistor, Ko-fi (small apps);
 Fishwife, Fly By Jing, Brightland (small Shopify stores); Salt & Straw, Philz Coffee,
-Tartine Bakery (local food businesses). None appears in the training data (checked with
-`remove_test_overlap.py`'s matcher). Pura Vida was dropped because its page is Vera Bradley's
+Tartine Bakery (local food businesses). None appears in the training data. Pura Vida was dropped because its page is Vera Bradley's
 corporate policy, and Zingerman's because its policy page couldn't be reached.
 
 Labels are in `labels_holdout_v2_draft.csv` (AI draft, drafted from the policy text only).
