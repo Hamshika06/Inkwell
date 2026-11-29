@@ -229,6 +229,7 @@ tr.split .verdict { color: var(--warn); font-weight: 600; }
 
 .site-footer { max-width: 1240px; margin: 0 auto; padding: 24px 20px 40px; border-top: 1px solid var(--border); color: var(--text-3); font-size: 13px; display: grid; gap: 4px; }
 .site-footer p { margin: 0; }
+@media (max-width: 760px) { .site-footer a { display: inline-block; padding: 12px 4px; } }
 
 @media (max-width: 980px) {
   .workspace, .doc-layout { grid-template-columns: 1fr; }

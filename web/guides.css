@@ -215,6 +215,18 @@ body.guides {
   color: var(--text-3); font-size: 22px; line-height: 1; cursor: var(--cur-ptr, pointer); }
 .gd-modal-x:hover, .gd-modal-x:focus-visible { background: var(--surface-2); color: var(--text); outline: none; }
 
+/* Medium widths (a laptop with the side menu open, a tablet sideways): the content area, not the window, decides.
+   Two cards side by side with "How Inkwell helps" across the bottom, and no hint text to collide with the labels. */
+.gd { container-type: inline-size; }
+@container (max-width: 1000px) {
+  .gd-detail { grid-template-columns: 1fr 1fr; }
+  .gd-detail > div:nth-child(1) { --rest: rotateY(4deg); }
+  .gd-detail > div:nth-child(2) { --rest: translateY(14px); }
+  .gd-detail > div:nth-child(3) { --rest: none; grid-column: 1 / -1; }
+  .gd-hint { display: none; }
+  .gd-row3 { grid-template-columns: 1fr; }
+}
+
 /* Phones and small tablets: circles become a swipeable row, the details stack. */
 @media (max-width: 860px) {
   .gd-map { height: auto; padding: 18px 8px 14px; overflow-x: auto; scroll-snap-type: x mandatory; }

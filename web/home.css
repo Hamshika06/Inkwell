@@ -27,6 +27,15 @@
 .nav-links a { color: var(--bar-text-2); font-size: 14.5px; font-weight: 500; }
 .nav-links a:hover { color: var(--bar-text); text-decoration: none; }
 .nav-right { display: flex; align-items: center; gap: 6px; }
+/* Small phones: the header's buttons get a little tighter so "Try it free" always fits. */
+@media (max-width: 420px) {
+  .nav { gap: 8px; }
+  .nav .brand-name { font-size: 18px; }
+  .nav-right { gap: 2px; }
+  .nav-right .btn-primary { padding: 0 12px; font-size: 13.5px; }
+}
+/* The narrowest phones (320–360px): pages with the side menu also show Back, so the logo drops its word. */
+@media (max-width: 360px) { .has-shell .nav .brand-name { display: none; } }
 
 /* Hero */
 .hero {
@@ -34,6 +43,9 @@
   max-width: 1160px; margin: 0 auto; padding: 72px 20px 96px;
 }
 .hero-lines { position: absolute; inset: 0 -20vw; width: calc(100% + 40vw); height: 100%; z-index: -1; opacity: .9; }
+/* The lines and the floating 3D cards reach past the hero on purpose; clip them at the page edge so the page
+   can't be scrolled sideways (body's overflow-x: hidden alone still lets trackpads and phones pan it). */
+main:has(> .hero) { overflow-x: clip; }
 .hero-lines path { fill: none; stroke: color-mix(in srgb, var(--brand) 22%, transparent); stroke-width: 1.5;
   stroke-dasharray: 1800; stroke-dashoffset: 1800; animation: draw 3.4s ease-out forwards; }
 .hero-lines path:nth-child(2) { animation-delay: .3s; stroke: color-mix(in srgb, var(--brand) 14%, transparent); }
@@ -183,6 +195,14 @@
 .home-footer p { margin: 10px 0 0; }
 .home-footer .fine { font-size: 12.5px; }
 .home-footer nav { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 16px; }
+/* Room under the footer for the floating Tour button, so it never covers the footer links. */
+.has-shell .home-footer { padding-bottom: 84px; }
+/* Phones: footer links tall enough to tap with a thumb. */
+@media (max-width: 760px) {
+  .home-footer nav { gap: 0 4px; }
+  .home-footer nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
+  .home-footer nav a:first-child { padding-left: 0; }
+}
 
 /* Scroll reveal: hidden only when JavaScript runs, so the page still reads without it. */
 .js .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--d, 0) * 90ms); }
