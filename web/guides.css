@@ -168,21 +168,9 @@ body.guides {
 .gd-tagline em { font-style: normal; color: var(--brand); font-weight: 700; }
 .gd-perks { display: flex !important; flex-wrap: wrap; gap: 6px !important; padding: 0 !important; list-style: none; }
 .gd-perks li { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 13px !important; color: var(--text-2); }
-.gd-install { width: 100%; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--border); }
-.gd-install h3 { margin: 0 0 12px; font: 600 17px var(--font-display); }
-.gd-install h3 span { font: 500 13px var(--font-ui); color: var(--text-3); }
-.gd-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
-.gd-steps li { position: relative; display: grid; gap: 3px; justify-items: start; padding: 0 0 0 40px; counter-increment: step; }
-.gd-steps li::before { content: counter(step); position: absolute; left: 0; top: -1px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
-  background: var(--brand); color: var(--on-brand); font: 700 13px var(--font-ui); }
-.gd-steps li:not(:last-child)::after { content: ""; position: absolute; left: 12px; top: 28px; bottom: -8px; width: 2px; background: color-mix(in srgb, var(--brand) 25%, transparent); }
-.gd-steps b { font: 600 14.5px var(--font-ui); color: var(--text); }
-.gd-steps span { color: var(--text-2); font-size: 13.5px; line-height: 1.45; }
-.gd-steps code, .gd-note code { padding: 1px 6px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); font: 12.5px var(--font-mono); color: var(--text); }
-.gd-step-btn { height: 34px !important; margin-top: 4px; padding: 0 14px !important; font-size: 13px; }
-.gd-copy { display: inline-flex; align-items: center; gap: 8px; margin-top: 2px; }
-.gd-copy .gd-step-btn { margin-top: 0; border: 1px solid var(--border-strong); }
-.gd-note { margin: 12px 0 0; color: var(--text-3); font-size: 12.5px; }
+.gd-soon { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; margin: 6px 0 0; padding-top: 14px;
+  border-top: 1px solid var(--border); color: var(--text-2); font-size: 14px; }
+.gd-soon[hidden] { display: none; }
 .gd-modal { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; padding: 28px 28px 24px; border-radius: 20px;
   border: 1px solid var(--border-strong); color: var(--text); background: linear-gradient(160deg, var(--brand-soft), var(--surface) 55%);
   box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .5); }

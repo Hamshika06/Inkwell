@@ -95,38 +95,12 @@
       <li><b>One switch</b> says “don't sell my data” to every site</li>
     </ul>
 
-    <!-- Until it's in the Chrome Web Store: install it by hand. guides.js swaps this for "Add to Chrome" once EXTENSION_URL is set. -->
-    <section class="gd-install" id="gd-install" aria-labelledby="gd-install-title">
-      <h3 id="gd-install-title">Add it to your browser <span>· about 2 minutes</span></h3>
-      <ol class="gd-steps">
-        <li>
-          <b>Download the extension</b>
-          <span>A small zip file (about 30 KB). Unzip it: you'll get a folder called <code>inkwell-extension</code>.</span>
-          <a class="btn btn-primary gd-step-btn" href="inkwell-extension.zip" download>Download the zip</a>
-        </li>
-        <li>
-          <b>Open your extensions page</b>
-          <span>Paste this into your address bar and press Enter. Browsers don't let websites open it for you.</span>
-          <span class="gd-copy"><code id="gd-ext-addr">chrome://extensions</code><button type="button" class="btn btn-ghost gd-step-btn" id="gd-ext-copy">Copy</button></span>
-        </li>
-        <li>
-          <b>Turn on Developer mode</b>
-          <span>The switch is in the top-right corner of that page.</span>
-        </li>
-        <li>
-          <b>Click “Load unpacked”</b>
-          <span>Choose the <code>inkwell-extension</code> folder you unzipped.</span>
-        </li>
-        <li>
-          <b>Pin it</b>
-          <span>Click the puzzle-piece icon in the toolbar, then the pin next to Inkwell. You're done: visit any site and click the Inkwell icon.</span>
-        </li>
-      </ol>
-      <p class="gd-note">Works in Chrome, and in Edge and Brave too (use <code>edge://extensions</code> or <code>brave://extensions</code>).</p>
-    </section>
+    <!-- Until the extension is in the Chrome Web Store this says "Coming soon". Setting EXTENSION_URL in guides.js
+         swaps it for the "Add to Chrome" button. -->
+    <p class="gd-soon" id="gd-ext-soon"><span class="mm-pill">Coming soon</span> to the Chrome Web Store. It's being reviewed by Google.</p>
 
     <div class="gd-modal-row">
-      <a class="btn btn-primary" id="gd-ext-install" target="_blank" rel="noopener" hidden>Add to Chrome</a>
+      <a class="btn btn-primary" id="gd-ext-install" target="_blank" rel="noopener" hidden>Add to Chrome — it's free</a>
       <button type="button" class="btn btn-ghost" id="gd-ext-done">Close</button>
     </div>
   </dialog>

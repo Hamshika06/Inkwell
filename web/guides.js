@@ -290,20 +290,12 @@ Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => set
 const EXTENSION_URL = "";
 
 const extDialog = $("extension");
-// Once it's in the store, one "Add to Chrome" button replaces the by-hand install steps.
-if (EXTENSION_URL) { $("gd-ext-install").href = EXTENSION_URL; $("gd-ext-install").hidden = false; $("gd-install").hidden = true; }
-// Websites can't open chrome://extensions, so step 2 offers to copy the address instead.
-$("gd-ext-copy").addEventListener("click", async (e) => {
-  const button = e.currentTarget, address = $("gd-ext-addr").textContent;
-  try {
-    await navigator.clipboard.writeText(address);
-    button.textContent = "Copied ✓";
-  } catch {
-    getSelection().selectAllChildren($("gd-ext-addr"));  // Clipboard blocked: select it so Ctrl+C works.
-    button.textContent = "Press Ctrl+C";
-  }
-  setTimeout(() => { button.textContent = "Copy"; }, 2000);
-});
+// Once it's in the store, the "Add to Chrome" button replaces the "Coming soon" note.
+if (EXTENSION_URL) {
+  $("gd-ext-install").href = EXTENSION_URL;
+  $("gd-ext-install").hidden = false;
+  $("gd-ext-soon").hidden = true;
+}
 function openExtension() {
   if (!extDialog.open) extDialog.showModal();
 }
