@@ -30,6 +30,7 @@ const TOPICS = [
     snippets: [
       { tone: "unknown", label: "Vague", text: "We may use your information for other business purposes.", note: "Says almost nothing. Easy to skim past." },
       { tone: "bad", label: "Watch out", text: "By continuing to use the service, you agree to any changes to this policy.", note: "They can change the rules without asking you." },
+      { tone: "good", label: "Clear", text: "We never sell your personal information, and you can delete your account at any time in Settings.", note: "Says it plainly. Easy to check." },
     ],
     card: [{ title: "Sells your data", tone: "bad", verdict: "Yes, or it may count as a sale" },
       { title: "Lets you delete your data", tone: "good", verdict: "Yes" },
@@ -47,6 +48,7 @@ const TOPICS = [
     snippets: [
       { tone: "unknown", label: "Vague", text: "We share information with our trusted partners.", note: "Who? For what? It doesn't say." },
       { tone: "bad", label: "They do", text: "We share data with advertising partners to personalize the ads you see.", note: "Your data leaves to build ad profiles." },
+      { tone: "good", label: "Clear", text: "We share your email address only with our payment provider, to process your orders.", note: "Names who gets it, and why." },
     ],
     card: [{ title: "Shares your data with other companies", tone: "bad", verdict: "Yes", quote: "We share data with advertising partners to personalize the ads you see." },
       { title: "Uses your data for targeted ads", tone: "bad", verdict: "Yes" }],
@@ -63,6 +65,7 @@ const TOPICS = [
     snippets: [
       { tone: "bad", label: "They do", text: "We may sell personal information to advertising partners.", note: "A clear yes, often deep in the policy." },
       { tone: "unknown", label: "Unclear", text: "We share data with partners to show you relevant ads.", note: "Not called a sale, but it may count as one." },
+      { tone: "good", label: "Clear", text: "We do not sell or share your personal information.", note: "A plain no. Still check for exceptions." },
     ],
     card: [{ title: "Sells your data", tone: "bad", verdict: "Yes, or it may count as a sale", quote: "We may sell personal information to advertising partners." },
       { title: "Uses your data for targeted ads", tone: "bad", verdict: "Yes" }],
@@ -185,6 +188,9 @@ function select(id, scroll, remember = true) {
       el("ul", { class: "gd-facts" }, t.facts.map((f, n) => el("li", {}, el("b", {}, String(n + 1)), el("span", {}, f))))),
     el("div", {},
       el("p", { class: "gd-h" }, "What it looks like in a policy"),
+      el("p", { class: "gd-key", "aria-label": "Colour key" },
+        el("span", {}, el("i", { class: "good" }), "Clear"), el("span", {}, el("i", { class: "unknown" }), "Vague"),
+        el("span", {}, el("i", { class: "bad" }), "Watch out")),
       t.snippets.map((s) => el("div", { class: "gd-snip" }, el("span", { class: `gd-tag ${s.tone}` }, s.label), el("q", {}, s.text), el("small", {}, s.note)))),
     el("div", {},
       el("div", { class: "gd-helps" },
