@@ -8,7 +8,7 @@
 //   3. their Firebase sign-in account.
 // Firebase only deletes an account that signed in recently, so the person confirms who they are first (a
 // Google/GitHub pop-up, or their password). Firestore rules already let each person delete their own documents.
-import { describeAuthError } from "./auth.js";
+import { describeAuthError, syncExtensionSignOut } from "./auth.js";
 import { el } from "./shared.js";
 
 const FIREBASE_SDK = "https://www.gstatic.com/firebasejs/13.0.0";
@@ -38,7 +38,11 @@ export function renderAccountMenu(box, ctx, user, items = []) {
     el("div", { class: "menu-head" }, el("strong", {}, name), el("span", {}, user.email || ""),
       el("small", {}, `Signed in with ${PROVIDER[user.providerData[0]?.providerId] || "your account"}`)),
     ...items,
-    el("button", { type: "button", role: "menuitem", onclick: async () => { await ctx.fb.signOut(ctx.auth); location.replace("/"); } }, "Sign out"),
+    el("button", { type: "button", role: "menuitem", onclick: async () => {
+      leaving = true;
+      try { await ctx.fb.signOut(ctx.auth); await syncExtensionSignOut(); location.replace("/"); }
+      finally { leaving = false; }
+    } }, "Sign out"),
     el("div", { class: "menu-sep", role: "separator" }),
     el("button", { type: "button", role: "menuitem", class: "menu-danger", onclick: () => openDeleteAccount(ctx, user) }, "Delete account…"));
   const button = el("button", { type: "button", class: "user-btn", "aria-haspopup": "menu", "aria-expanded": "false",
@@ -89,6 +93,7 @@ export function openDeleteAccount(ctx, user) {
       submit.textContent = "Deleting your account…";
       leaving = true;
       await ctx.fb.deleteUser(user);
+      await syncExtensionSignOut();
       done();
     } catch (err) {
       leaving = false;

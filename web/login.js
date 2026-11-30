@@ -1,4 +1,4 @@
-import { applySavedTheme, currentUser, describeAuthError, isVerified, safeNext, startAuth } from "./auth.js";
+import { applySavedTheme, currentUser, describeAuthError, isVerified, safeNext, startAuth, syncExtensionSignOut } from "./auth.js";
 
 applySavedTheme();
 const $ = (id) => document.getElementById(id);
@@ -121,6 +121,7 @@ async function resend() {
 
 async function useDifferentEmail() {
   await ctx.fb.signOut(ctx.auth);
+  await syncExtensionSignOut();
   $("verify-ui").hidden = true;
   $("auth-ui").hidden = false;
   $("password").value = "";
