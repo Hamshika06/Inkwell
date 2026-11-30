@@ -9,7 +9,15 @@ export async function scanPage() {
   const seen = new Set();
   const links = [];
   for (const a of document.querySelectorAll("a[href]")) {
-    const href = a.href.split("#")[0];
+    // Hash routes select a page in apps such as Rocket Account. Only ordinary
+    // section anchors may be removed; stripping #/privacy-policy opens the homepage.
+    const rawHref = typeof a.href === "string" ? a.href : a.getAttribute("href");
+    let href;
+    try {
+      const url = new URL(rawHref, window.location.href);
+      if (!/^#!?\//.test(url.hash)) url.hash = "";
+      href = url.href;
+    } catch { continue; }
     if (!/^https?:/i.test(href) || seen.has(href)) continue;
     const text = clean(a.textContent || a.getAttribute("aria-label") || a.title);
     let score = /privacy\s*(policy|notice|statement)|datenschutz|politique de confidentialit|pol[ií]tica de privacidad/i.test(text) ? 3

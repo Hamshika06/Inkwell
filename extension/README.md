@@ -34,7 +34,7 @@ It reads the policy only when you press **Check policy**. On sites you have alre
 3. It talks to the live server by default. To use a local server instead, open the popup’s account menu → Settings, then
    **Advanced: Inkwell server**, and enter `http://127.0.0.1:7860`.
 
-The extension observes the configured website’s existing Firebase session through `auth-watch.js`, so website sign-out also works with older deployed frontend code. It reattaches on extension reload and checks open Inkwell tabs when the popup opens. The matching website changes additionally acknowledge sign-out before redirecting. The live server needs this version deployed (it adds `connect.html`, `app.html?url=` and the `fixes` list in
+Shared sign-in requires deploying the matching website changes in `web/auth.js`, `web/account.js`, `web/app.js`, `web/login.js`, and `web/connect.js`. The website publishes Firebase session changes and waits for a sign-out acknowledgment before redirecting. The extension only receives those messages; it does not poll or read the website’s saved Firebase session. The live server needs this version deployed (it adds `connect.html`, `app.html?url=` and the `fixes` list in
 `/fetch-policy`).
 
 ## Permissions, and why
@@ -69,7 +69,7 @@ extension's origin (`chrome-extension://<id>/*`) to them.
 
 `manifest.json` · `background.js` (sign-in, GPC, reminders) · `popup.html/.css/.js` (the popup) · `scan.js` (runs in the
 page on click) · `bridge.js` (sign-in handoff on Inkwell's site) · `gpc.js` (`navigator.globalPrivacyControl`) ·
-`requests.html/.css/.js` (My requests) · `auth-watch.js` (website session observer) · `common.js` (shared helpers and email templates)
+`requests.html/.css/.js` (My requests) · `common.js` (shared helpers and email templates)
 
 ## Regression checks
 

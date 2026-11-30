@@ -98,7 +98,7 @@ function readThisPage() {
   const title = clean(document.title + " " + (document.querySelector("h1")?.innerText || ""));
   const words = (text.match(/personal (?:information|data)|your (?:information|data)|third[- ]part|cookies|we collect|privacy/gi) || []).length;
   const own = (text.match(/\b(?:this|our) (?:privacy |data )?(?:policy|notice|statement)\b/gi) || []).length;
-  const named = /privacy|data[- ]?policy|privacy[- ]?notice/i.test(location.pathname + " " + title);
+  const named = /privacy|data[- ]?policy|privacy[- ]?notice/i.test(location.pathname + " " + (/^#!?\//.test(location.hash) ? location.hash : "") + " " + title);
   const links = [...from.querySelectorAll("a[href]")].slice(0, 600).map((a) => [clean(a.innerText || a.getAttribute("aria-label")).slice(0, 200), a.href]);
   return { url: location.href, title, text, links, isPolicy: text.length > 1200 && words >= 8 && (named || own >= 3) };
 }
@@ -113,9 +113,6 @@ async function init() {
   const forced = Number(new URLSearchParams(location.search).get("tab"));
   [S.tab] = forced ? [await chrome.tabs.get(forced)] : await chrome.tabs.query({ active: true, currentWindow: true });
   show(el("p", { class: "pad muted" }, "Opening Inkwell…"));
-  let syncTimer;
-  try { await Promise.race([msg("sync-website").catch(() => {}), new Promise((resolve) => { syncTimer = setTimeout(resolve, 2500); })]); }
-  finally { clearTimeout(syncTimer); }
   S.auth = (await chrome.storage.local.get("auth")).auth || null;
   updateAccount();
   if (!S.config && S.auth) S.config = { enabled: !S.auth.open, guest: false };
@@ -229,7 +226,7 @@ function tipsBlock() {
 
 /* ---------- Reading the policy ---------- */
 
-const samePage = (a, b) => { try { const x = new URL(a), y = new URL(b); return x.origin === y.origin && x.pathname.replace(/\/$/, "") === y.pathname.replace(/\/$/, ""); } catch { return false; } };
+const samePage = (a, b) => { try { const x = new URL(a), y = new URL(b); return x.origin === y.origin && x.pathname.replace(/\/$/, "") === y.pathname.replace(/\/$/, "") && (/^#!?\//.test(x.hash) ? x.hash : "") === (/^#!?\//.test(y.hash) ? y.hash : ""); } catch { return false; } };
 
 /** Checks the page that's open, using the text your browser already has. */
 async function checkThisPage() {

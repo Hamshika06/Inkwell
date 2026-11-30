@@ -66,27 +66,6 @@ function trustedSite(sender) {
     try { return new URL(sender.url).origin === new URL(apiBase(settings)).origin; } catch { return false; }
   });
 }
-async function watchWebsite(sender) {
-  if (!sender.tab?.id || sender.frameId && sender.frameId !== 0 || !(await trustedSite(sender))) return false;
-  const result = await chrome.scripting.executeScript({ target: { tabId: sender.tab.id, frameIds: [0] },
-    world: "MAIN", files: ["auth-watch.js"] });
-  return result[0]?.result === true;
-}
-
-/** Reattach after an unpacked-extension reload, including to already-open website tabs. */
-async function syncWebsite() {
-  const settings = await getSettings();
-  const origin = new URL(apiBase(settings)).origin;
-  const tabs = (await chrome.tabs.query({})).filter((tab) => {
-    try { return new URL(tab.url).origin === origin; } catch { return false; }
-  });
-  const results = await Promise.allSettled(tabs.map(async (tab) => {
-    await chrome.scripting.executeScript({ target: { tabId: tab.id, frameIds: [0] }, files: ["bridge.js"] });
-    return watchWebsite({ tab, url: tab.url, frameId: 0 });
-  }));
-  return results.some((result) => result.status === "fulfilled" && result.value);
-}
-
 async function syncAuth(auth, sender) {
   if (!(await trustedSite(sender))) return false;
   if (!auth) {
@@ -177,8 +156,8 @@ function notify(id, title, message) {
 
 /* ---------- Wiring ---------- */
 
-chrome.runtime.onInstalled.addListener(() => { syncGpc(); syncWebsite(); chrome.alarms.create("requests", { periodInMinutes: 360 }); });
-chrome.runtime.onStartup.addListener(async () => { syncGpc(); checkRequests(); syncWebsite();
+chrome.runtime.onInstalled.addListener(() => { syncGpc(); chrome.alarms.create("requests", { periodInMinutes: 360 }); });
+chrome.runtime.onStartup.addListener(async () => { syncGpc(); checkRequests();
   for (const tab of await chrome.tabs.query({})) restoreBadge(tab.id, tab.url);
 });
 chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name === "requests") checkRequests(); });
@@ -205,8 +184,6 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     token: () => idToken(),
     "sign-out": () => signOut(!!message.website),
     "auth-state": () => syncAuth(message.auth, sender),
-    "auth-watch": () => watchWebsite(sender),
-    "sync-website": () => syncWebsite(),
     "website-signed-out": async () => {
       if (!(await trustedSite(sender))) return false;
       await signOut();
@@ -227,8 +204,8 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   const handler = handlers[message?.type];
   if (!handler) return false;
   // Only origin-validated authentication messages may come from the website bridge.
-  if (!["connect", "auth-state", "auth-watch", "website-signed-out"].includes(message.type) && sender.id !== chrome.runtime.id) return false;
-  if (!["connect", "auth-state", "auth-watch", "website-signed-out"].includes(message.type) && sender.url && !sender.url.startsWith(chrome.runtime.getURL(""))) return false;
+  if (!["connect", "auth-state", "website-signed-out"].includes(message.type) && sender.id !== chrome.runtime.id) return false;
+  if (!["connect", "auth-state", "website-signed-out"].includes(message.type) && sender.url && !sender.url.startsWith(chrome.runtime.getURL(""))) return false;
   Promise.resolve(handler()).then((value) => reply({ ok: true, value }), (error) => reply({ ok: false, error: String(error?.message || error) }));
   return true;
 });

@@ -1,7 +1,4 @@
-// Re-injection is needed after extension reloads; retain only one listener per page.
-(() => {
-if (globalThis.__inkwellBridgeListener) removeEventListener("message", globalThis.__inkwellBridgeListener);
-// Runs only on Inkwell's own website. When the connect page hands over the sign-in, pass it to the extension.
+// Runs on Inkwell’s website and forwards its explicit authentication messages.
 const receive = async (event) => {
   if (event.source !== window || event.origin !== location.origin) return;
   const data = event.data;
@@ -28,10 +25,5 @@ const receive = async (event) => {
     }
   }
 };
-globalThis.__inkwellBridgeListener = receive;
 addEventListener("message", receive);
-
 postMessage({ source: "inkwell-ext", type: "ready" }, location.origin);
-
-chrome.runtime.sendMessage({ type: "auth-watch" }).catch(() => {});
-})();

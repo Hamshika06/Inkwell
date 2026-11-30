@@ -39,7 +39,7 @@ async function harness(seed = {}) {
     alarms: { onAlarm: event() }, notifications: { onClicked: event(), create: async (id, data) => notifications.push({id, ...data}), getAll: async () => ({}), clear: async () => {} },
     action: { setBadgeText: async (b) => badges.push(b), setBadgeBackgroundColor: async () => {} },
   };
-  const context = vm.createContext({ chrome, console, URL, URLSearchParams, TextEncoder, crypto: webcrypto, Node: Element,
+  const context = vm.createContext({ chrome, console, URL, URLSearchParams, TextEncoder, AbortSignal, crypto: webcrypto, Node: Element,
     document: { createElement: (tag) => new Element(tag), getElementById: (id) => id === 'view' ? root : id === 'list' ? list : header, querySelectorAll: () => [] },
     location: { search: '' }, window: { close() {} }, navigator: { clipboard: { writeText: async () => {} } },
     fetch: async () => ({ ok: true, json: async () => ({ enabled: false }) }),
@@ -196,10 +196,9 @@ test('legacy deployed website handoff connects through the bridge without a uid'
   const origin = 'https://inkwell-846713605562.us-east1.run.app';
   const page = {};
   const bridge = vm.createContext({ window: page, location: { origin, pathname:'/connect.html' },
-    addEventListener: (type, handler) => listeners.push(handler), removeEventListener: () => {},
+    addEventListener: (type, handler) => { if (type === "message") listeners.push(handler); }, removeEventListener: () => {},
     postMessage: (message) => posted.push(message),
     chrome: { runtime: { sendMessage: async (message) => {
-      if (message.type === "auth-watch") return { ok:true, value:false };
       try { return { ok:true, value:await h.run(`connected(${JSON.stringify(message.auth)}, {url:${JSON.stringify(origin + '/connect.html')}})`) }; }
       catch (error) { return { ok:false, error:error.message }; }
     } } },
@@ -227,13 +226,14 @@ test('website sign-out waits for bridge acknowledgment and clears the extension 
   const origin = 'https://inkwell-846713605562.us-east1.run.app';
   let nextTimer = 0;
   const page = {
-    addEventListener: (_, fn) => listeners.add(fn), removeEventListener: (_, fn) => listeners.delete(fn),
+    addEventListener: (type, fn) => { if (type === "message") listeners.add(fn); }, removeEventListener: (_, fn) => listeners.delete(fn),
     postMessage: (data) => { for (const fn of [...listeners]) fn({source:page, origin, data}); },
   };
   const ctx = vm.createContext({ window:page, location:{origin, pathname:'/app.html'}, crypto:webcrypto,
+
     setTimeout: (fn) => { timers.set(++nextTimer,fn); return nextTimer; }, clearTimeout:(id) => timers.delete(id),
     addEventListener:page.addEventListener, postMessage:page.postMessage,
-    chrome:{runtime:{sendMessage:async (message) => message.type === "auth-watch" ? {ok:true,value:false} : ({ok:true, value:await h.run(`syncAuth(${JSON.stringify(message.auth)}, {url:${JSON.stringify(origin+'/app.html')}})`)})}},
+    chrome:{runtime:{sendMessage:async (message) => ({ok:true, value:await h.run(`syncAuth(${JSON.stringify(message.auth)}, {url:${JSON.stringify(origin+'/app.html')}})`)})}},
   });
   const auth = new vm.SourceTextModule(await fs.readFile(new URL('../web/auth.js',import.meta.url),'utf8'), {context:ctx});
   await auth.link(() => { throw new Error('Unexpected static import'); }); await auth.evaluate();
@@ -251,43 +251,39 @@ test('website sign-out waits for bridge acknowledgment and clears the extension 
   assert.equal(listeners.size,0);
 });
 
-test('extension observer clears sign-in on a legacy website with no auth bridge code', async () => {
-  const h = await harness({ auth:{uid:'alice', email:'alice@example.com', refreshToken:'token', apiKey:'key'} });
-  await h.evaluate('background.js');
-  const listeners = new Set();
+test('website bridge stays passive until the deployed website sends an auth event', async () => {
+  const listeners = [], messages = [];
+  const page = {};
   const origin = 'https://inkwell-846713605562.us-east1.run.app';
-  let changed;
-  const user = {uid:'alice',email:'alice@example.com',refreshToken:'token',displayName:'Alice'};
-  const session = { enabled:true, auth:{currentUser:user,app:{options:{apiKey:'key'}}},
-    fb:{onIdTokenChanged:(_,fn) => { changed = fn; }} };
-  const page = { addEventListener:(_,fn)=>listeners.add(fn), removeEventListener:(_,fn)=>listeners.delete(fn),
-    postMessage:(data)=> { for (const fn of [...listeners]) fn({source:page,origin,data}); } };
-  const ctx = vm.createContext({window:page,location:{origin,pathname:'/app.html'},crypto:webcrypto,URL,setTimeout,clearTimeout,
-    addEventListener:page.addEventListener,removeEventListener:page.removeEventListener,postMessage:page.postMessage,
-    chrome:{runtime:{sendMessage:async (message)=> {
-      if (message.type === 'auth-watch') return {ok:true,value:false};
-      return {ok:true,value:await h.run(`syncAuth(${JSON.stringify(message.auth)}, {url:${JSON.stringify(origin+'/app.html')}})`)};
-    }}},
+  const ctx = vm.createContext({ window:page, location:{origin,pathname:'/app.html'},
+    addEventListener:(type,fn)=>listeners.push(fn), postMessage:()=>{},
+    chrome:{runtime:{sendMessage:async(message)=>{messages.push(message); return {ok:true,value:true};}}},
   });
-  const legacy = new vm.SyntheticModule(['startAuth','currentUser'],function(){
-    this.setExport('startAuth',async()=>session); this.setExport('currentUser',async()=>session.auth.currentUser);
-  }, {context:ctx});
-  await legacy.link(()=>{}); await legacy.evaluate();
-  const bridgeSource = await fs.readFile(new URL('../extension/bridge.js',import.meta.url),'utf8');
-  vm.runInContext(bridgeSource,ctx);
-  vm.runInContext(bridgeSource,ctx); // Re-injecting replaces a stale bridge after reload.
-  assert.equal(listeners.size,1);
-  const script = new vm.Script(await fs.readFile(new URL('../extension/auth-watch.js',import.meta.url),'utf8'), {
-    importModuleDynamically:async()=>legacy,
+  // No timers or script-injection APIs: loading the bridge must not require either.
+  vm.runInContext(await fs.readFile(new URL('../extension/bridge.js',import.meta.url),'utf8'),ctx);
+  assert.equal(messages.length,0);
+  await listeners[0]({source:page,origin,data:{source:'inkwell-page',type:'auth-state',auth:null}});
+  assert.equal(messages.length,1);
+  assert.equal(messages[0].type,'auth-state');
+  assert.equal(messages[0].auth,null);
+});
+
+test('scanner preserves Rocket Money hash routes and strips ordinary section anchors', async () => {
+  const anchors = [
+    {href:'https://rocketaccount.com/#/privacy-policy',textContent:'Privacy policy'},
+    {href:'https://rocketaccount.com/#/privacy-policy',textContent:'Privacy policy'},
+    {href:'https://example.com/privacy#collection',textContent:'Privacy Policy'},
+    {href:'https://example.com/#!/privacy',textContent:'Privacy Notice'},
+  ].map((a)=>({...a,getAttribute:()=>null}));
+  const ctx = vm.createContext({ URL, window:{location:{href:'https://www.rocketmoney.com/',origin:'https://www.rocketmoney.com'}},
+    document:{title:'Rocket Money',querySelectorAll:(selector)=>selector==='a[href]' ? anchors : []},
+    navigator:{permissions:{query:async()=>({state:'prompt'})}},
   });
-  assert.equal(await script.runInContext(ctx),true);
-  assert.equal(h.store.auth.uid,'alice');
-  session.auth.currentUser = null;
-  changed(null);
-  await new Promise((resolve)=>setTimeout(resolve,10));
-  assert.equal(h.store.auth,undefined);
-  assert.equal(listeners.size,1); // Acknowledgment listeners are cleaned up.
-  // Reopening the extension also reads the current signed-out session.
-  assert.equal(await script.runInContext(ctx),true);
-  assert.equal(h.store.auth,undefined);
+  const mod = new vm.SourceTextModule(await fs.readFile(new URL('../extension/scan.js',import.meta.url),'utf8'),{context:ctx});
+  await mod.link(()=>{}); await mod.evaluate();
+  const scan = await mod.namespace.scanPage();
+  assert.equal(scan.policy[0].url,'https://rocketaccount.com/#/privacy-policy');
+  assert.equal(scan.policy.filter((p)=>p.url==='https://rocketaccount.com/#/privacy-policy').length,1);
+  assert.ok(scan.policy.some((p)=>p.url==='https://example.com/privacy'));
+  assert.ok(scan.policy.some((p)=>p.url==='https://example.com/#!/privacy'));
 });
