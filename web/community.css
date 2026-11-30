@@ -84,7 +84,7 @@ a.mm-feature:hover { text-decoration: none; filter: brightness(1.02); }
 .rv-modal::backdrop { background: rgba(0, 0, 0, .55); backdrop-filter: blur(3px); }
 @keyframes rv-pop { from { opacity: 0; transform: translateY(14px) scale(.97); } }
 .rv-form, .rv-thanks { display: grid; gap: 12px; padding: 26px 28px 22px; }
-.rv-form h3, .rv-thanks h3 { margin: 0; font: 600 26px/1.15 var(--font-display); text-align: center; }
+.rv-form h3, .rv-thanks h3 { margin: 0; font: 600 clamp(22px, 2.6vw, 26px)/1.15 var(--font-display); text-align: center; }
 .rv-sub { margin: -4px 0 0; text-align: center; color: var(--text-3); font-size: 14.5px; }
 .rv-done { margin: 0; text-align: center; color: var(--success); font-weight: 600; font-size: 13.5px; }
 .rv-form .star-wrap { margin: 4px 0 6px; }
@@ -113,7 +113,7 @@ a.mm-feature:hover { text-decoration: none; filter: brightness(1.02); }
 .rvp-signin { margin: 22px 0 0; font-size: 14px; color: var(--text-2); }
 .rvp-score { display: grid; justify-items: start; gap: 6px; padding: 24px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
 .rvp-score .fine { margin: 0; color: var(--text-3); font-size: 13.5px; }
-.rvp-num { margin: 0; font: 600 52px/1 var(--font-display); }
+.rvp-num { margin: 0; font: 600 clamp(42px, 5.2vw, 52px)/1 var(--font-display); }
 .rvp-num small { font: 500 18px var(--font-ui); color: var(--text-3); }
 .rvp-score.empty .rvp-num { font-size: 30px; }
 .rvp-dist { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 7px 10px; width: 100%; margin: 10px 0 12px; font-size: 13px; color: var(--text-2); }
