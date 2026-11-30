@@ -311,3 +311,10 @@
   .has-shell .nav .nav-links { display: none; }
 }
 @media (max-width: 760px) { .shell-back { padding: 0 10px; margin-right: 4px; } .shell-back-text { display: none; } }
+/* Phones and tablets: the drawer's small controls get thumb-sized tap areas (44px is the usual minimum). */
+@media (max-width: 980px) {
+  .shell-close { width: 40px; height: 40px; }
+  .shell-menu { min-width: 40px; min-height: 40px; }
+  .shell-foot { flex-wrap: wrap; gap: 0 4px; padding-top: 8px; }
+  .shell-foot a, .shell-foot .shell-tour { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
+}

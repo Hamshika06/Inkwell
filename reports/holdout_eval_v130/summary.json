@@ -1,0 +1,152 @@
+{
+  "report_version": "1.3.0",
+  "labels": "data/test_policies/labels_holdout_draft.csv",
+  "policies": 5,
+  "questions": {
+    "sale": {
+      "accuracy": 0.8,
+      "baseline": 0.8,
+      "baseline_answer": "Says they don't",
+      "macro_f1": 0.619,
+      "evidence_hit": 0.75,
+      "label_counts": {
+        "Says they don't": 4,
+        "Not mentioned": 1
+      },
+      "card_counts": {
+        "Says they don't": 3,
+        "Not mentioned": 1,
+        "Yes": 1
+      },
+      "mistakes": {
+        "Says they don't -> Yes": 1
+      }
+    },
+    "ads": {
+      "accuracy": 0.8,
+      "baseline": 0.8,
+      "baseline_answer": "Yes",
+      "macro_f1": 0.444,
+      "evidence_hit": 0.6,
+      "label_counts": {
+        "Yes": 4,
+        "Says they don't": 1
+      },
+      "card_counts": {
+        "Yes": 5
+      },
+      "mistakes": {
+        "Says they don't -> Yes": 1
+      }
+    },
+    "sharing": {
+      "accuracy": 1.0,
+      "baseline": 1.0,
+      "baseline_answer": "Yes",
+      "macro_f1": 1.0,
+      "evidence_hit": 1.0,
+      "label_counts": {
+        "Yes": 5
+      },
+      "card_counts": {
+        "Yes": 5
+      },
+      "mistakes": {}
+    },
+    "location": {
+      "accuracy": 0.8,
+      "baseline": 0.8,
+      "baseline_answer": "Yes",
+      "macro_f1": 0.762,
+      "evidence_hit": 0.75,
+      "label_counts": {
+        "Yes": 4,
+        "Not mentioned": 1
+      },
+      "card_counts": {
+        "Yes": 3,
+        "Not mentioned": 2
+      },
+      "mistakes": {
+        "Yes -> Not mentioned": 1
+      }
+    },
+    "retention": {
+      "accuracy": 0.6,
+      "baseline": 0.6,
+      "baseline_answer": "No clear time limit",
+      "macro_f1": 0.556,
+      "evidence_hit": 0.75,
+      "label_counts": {
+        "No clear time limit": 3,
+        "Not mentioned": 1,
+        "Time limit for some data only": 1
+      },
+      "card_counts": {
+        "Not mentioned": 1,
+        "No clear time limit": 3,
+        "Time limit for some data only": 1
+      },
+      "mistakes": {
+        "No clear time limit -> Not mentioned": 1,
+        "Not mentioned -> No clear time limit": 1
+      }
+    },
+    "delete": {
+      "accuracy": 0.8,
+      "baseline": 0.8,
+      "baseline_answer": "Yes",
+      "macro_f1": 0.762,
+      "evidence_hit": 0.5,
+      "label_counts": {
+        "Not mentioned": 1,
+        "Yes": 4
+      },
+      "card_counts": {
+        "Not mentioned": 2,
+        "Yes": 3
+      },
+      "mistakes": {
+        "Yes -> Not mentioned": 1
+      }
+    },
+    "optout": {
+      "accuracy": 1.0,
+      "baseline": 1.0,
+      "baseline_answer": "Yes",
+      "macro_f1": 1.0,
+      "evidence_hit": 0.4,
+      "label_counts": {
+        "Yes": 5
+      },
+      "card_counts": {
+        "Yes": 5
+      },
+      "mistakes": {}
+    },
+    "changes": {
+      "accuracy": 0.6,
+      "baseline": 0.8,
+      "baseline_answer": "Can change it without telling you",
+      "macro_f1": 0.583,
+      "evidence_hit": 0.8,
+      "label_counts": {
+        "Can change it without telling you": 4,
+        "Yes, they'll tell you": 1
+      },
+      "card_counts": {
+        "Yes, they'll tell you": 3,
+        "Can change it without telling you": 2
+      },
+      "mistakes": {
+        "Can change it without telling you -> Yes, they'll tell you": 2
+      }
+    }
+  },
+  "overall": {
+    "accuracy": 0.8,
+    "baseline": 0.825,
+    "macro_f1_mean": 0.716,
+    "macro_f1_mean_varied_questions": 0.586
+  }
+}

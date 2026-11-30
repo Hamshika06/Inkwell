@@ -2,6 +2,7 @@
 
 Usage (from the repository root):
     python scripts/collect_test_policies.py
+    python scripts/collect_test_policies.py --min-chars 1500   # allow short small-company policies
 
 Reads  data/test_policies/companies.csv   policy_id, company, homepage, policy_url (policy_url may be empty)
 Writes data/test_policies/text/<policy_id>.txt
@@ -28,7 +29,7 @@ MIN_CHARS = 5000  # A real policy is far longer; shorter text is a menu or a "tu
 UPDATED = re.compile(rf"(?:last\s+(?:updated|revised|modified)|effective(?:\s+date)?|updated)\s*(?:on|as of)?\s*:?\s*({DATE})", re.I)
 
 
-def fetch(row):
+def fetch(row, min_chars=MIN_CHARS):
     """(policy_url, text) for one company."""
     if row["policy_url"].strip():
         result = read_policy(row["policy_url"].strip(), confirmed=True)
@@ -38,12 +39,16 @@ def fetch(row):
             result = read_policy(result["url"], confirmed=True)
     text = result["text"]
     garbled = text.count("\ufffd") > len(text) / 100  # The site sent compressed bytes, which read as gibberish.
-    if len(text) < MIN_CHARS or garbled or not looks_like_policy(text, result["url"]):
+    if len(text) < min_chars or garbled or not looks_like_policy(text, result["url"]):
         raise FetchError(422, f"Doesn't read as a full policy ({len(text):,} characters). Put the policy link in policy_url, or swap the company.")
     return result["url"], text
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--min-chars", type=int, default=MIN_CHARS, help="shortest text accepted as a full policy")
+    args = ap.parse_args()
     rows = list(csv.DictReader((FOLDER / "companies.csv").open(encoding="utf-8")))
     (FOLDER / "text").mkdir(parents=True, exist_ok=True)
     report = FOLDER / "policies.csv"
@@ -57,7 +62,7 @@ def main():
             print(f"{row['policy_id']} {row['company']}: kept the saved copy")
             continue
         try:
-            url, text = fetch(row)
+            url, text = fetch(row, args.min_chars)
         except FetchError as e:
             out.append({**row, "last_updated": "", "saved_on": "", "n_chars": 0, "status": e.detail})
             print(f"{row['policy_id']} {row['company']}: FAILED - {e.detail}")

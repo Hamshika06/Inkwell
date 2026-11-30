@@ -50,6 +50,10 @@
 @media (max-width: 560px) {
   .tour-launch { left: 12px; bottom: 12px; height: 34px; padding: 0 12px; }
   .tour-offer { left: 12px; right: 12px; bottom: 12px; width: auto; }
+  /* Thumb-sized: the close button and "No thanks". */
+  .tour-x { width: 40px; height: 40px; }
+  .tour-offer .tour-x { top: 6px; right: 6px; }
+  .tour-skip { min-height: 44px; padding: 6px 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .tour-spot, .tour-pop, .tour-offer, .tour-track i { transition: none; animation: none; } }
 

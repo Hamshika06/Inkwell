@@ -1,8 +1,6 @@
 /* Guides page: "Behind the I agree button". Five topic circles on a trail; clicking one shows what the topic
    means, how it reads in a policy, and how Inkwell helps. Built on base.css + home.css tokens. */
 
-/* An ink-blue fountain-pen nib cursor for the topic circles (tip at the lower left, which is the click point). */
-:root { --g-nib: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg transform='rotate(45 16 16)'%3E%3Cpath d='M16 30 L9.5 15 C9.5 9.5 12.5 5.5 16 2.5 C19.5 5.5 22.5 9.5 22.5 15 Z' fill='%231b2a8c' stroke='white' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M16 29 V17.5' stroke='white' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='15.5' r='1.8' fill='white'/%3E%3C/g%3E%3C/svg%3E") 6 26, pointer; }
 :root { --g-hover-line: var(--brand); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g-hover-line: rgba(255, 255, 255, .85); } }
 :root[data-theme="dark"] { --g-hover-line: rgba(255, 255, 255, .85); }
@@ -79,11 +77,11 @@ body.guides {
 .gd-pin::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--brand); opacity: 0; pointer-events: none; }
 .gd-hint { position: absolute; top: 14px; right: 18px; font: 500 12px var(--font-ui); color: var(--text-3); }
 .gd-stop { position: absolute; display: grid; justify-items: center; gap: 8px; width: 180px; padding: 0; border: 0; background: none; color: inherit;
-  text-align: center; cursor: var(--cur-ptr, pointer); transform: translate(-50%, -32px); }
+  text-align: center; cursor: var(--cur); transform: translate(-50%, -32px); }
 .gd-stop.up { transform: translate(-50%, calc(-100% + 32px)); }
 .gd-stop.up .gd-pin { order: 2; }
 .gd-pin { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--surface);
-  border: 2px solid var(--border-strong); box-shadow: var(--shadow); transition: transform .18s, background .18s, box-shadow .18s; cursor: var(--g-nib); }
+  border: 2px solid var(--border-strong); box-shadow: var(--shadow); transition: transform .18s, background .18s, box-shadow .18s; cursor: var(--cur); }
 .gd-pin svg { width: 26px; height: 26px; stroke: var(--brand); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .gd-stop:hover .gd-pin { transform: scale(1.06); }
 .gd-stop:focus-visible { outline: none; }
@@ -95,22 +93,40 @@ body.guides {
 .gd-lab small { font: 500 12px var(--font-ui); color: var(--text-3); }
 .gd-stop[aria-pressed="true"] .gd-lab small { color: var(--brand); }
 
-/* What the selected topic shows */
-/* Light mode: a flat section of the page (no floating shadow, no pointer). Dark mode: a raised panel with a
-   small pointer to the chosen circle. */
-.gd-detail { position: relative; display: grid; grid-template-columns: 1fr .95fr 1.1fr; margin-top: 18px; border-radius: 22px;
-  border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 78%, transparent); }
-.gd-detail::before { content: none; position: absolute; top: -9px; left: calc(var(--arrow, 50%) - 8px); width: 16px; height: 16px; background: var(--surface);
-  border-left: 1px solid var(--border-strong); border-top: 1px solid var(--border-strong); transform: rotate(45deg); transition: left .25s ease; }
+/* What the selected topic shows: three cards floating at slightly different depths (what it means, how it reads in
+   a policy, how Inkwell helps). Pointing at one brings it forward with a soft glow while the other two step back.
+   One accent for every card: a white glow in dark mode, a soft brand-tinted shadow in light mode. */
+:root { --gd-edge: var(--border-strong); --gd-edge-hi: color-mix(in srgb, var(--brand) 45%, var(--border-strong)); --gd-sheen: rgba(255, 255, 255, .5);
+  --gd-shadow: 0 24px 48px -28px rgba(10, 10, 10, .35); --gd-glow: 0 0 60px -22px color-mix(in srgb, var(--brand) 45%, transparent);
+  --gd-shadow-hi: 0 40px 80px -30px rgba(10, 10, 10, .45); --gd-glow-hi: 0 0 80px -20px color-mix(in srgb, var(--brand) 55%, transparent); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .gd-detail { border-color: var(--border-strong); background: var(--surface); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .55); }
-  :root:not([data-theme="light"]) .gd-detail::before { content: ""; }
+  :root:not([data-theme="light"]) { --gd-edge: rgba(255, 255, 255, .10); --gd-edge-hi: rgba(255, 255, 255, .32); --gd-sheen: rgba(255, 255, 255, .06);
+    --gd-shadow: 0 30px 60px -30px rgba(0, 0, 0, .95); --gd-glow: 0 0 70px -22px rgba(255, 255, 255, .32);
+    --gd-shadow-hi: 0 60px 110px -30px rgba(0, 0, 0, 1); --gd-glow-hi: 0 0 90px -20px rgba(255, 255, 255, .45); }
 }
-:root[data-theme="dark"] .gd-detail { border-color: var(--border-strong); background: var(--surface); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .55); }
-:root[data-theme="dark"] .gd-detail::before { content: ""; }
-.gd-detail > div { padding: 26px 26px 24px; animation: gd-in .25s ease-out; }
-.gd-detail > div + div { border-left: 1px solid var(--border); }
-@keyframes gd-in { from { opacity: 0; transform: translateY(6px); } }
+:root[data-theme="dark"] { --gd-edge: rgba(255, 255, 255, .10); --gd-edge-hi: rgba(255, 255, 255, .32); --gd-sheen: rgba(255, 255, 255, .06);
+  --gd-shadow: 0 30px 60px -30px rgba(0, 0, 0, .95); --gd-glow: 0 0 70px -22px rgba(255, 255, 255, .32);
+  --gd-shadow-hi: 0 60px 110px -30px rgba(0, 0, 0, 1); --gd-glow-hi: 0 0 90px -20px rgba(255, 255, 255, .45); }
+
+.gd-detail { position: relative; display: grid; grid-template-columns: 1fr .95fr 1.1fr; gap: 22px; align-items: start; margin-top: 22px; padding-bottom: 34px; perspective: 1600px; }
+.gd-detail > div { position: relative; padding: 26px 26px 24px; border-radius: 22px; border: 1px solid var(--gd-edge);
+  background: linear-gradient(180deg, var(--gd-sheen), transparent 40%), var(--surface); box-shadow: 0 1px 0 var(--gd-sheen) inset, var(--gd-shadow);
+  transform: var(--rest); animation: gd-in .35s ease-out backwards;
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1), box-shadow .5s, border-color .5s, opacity .4s; }
+.gd-detail > div:nth-child(1) { --rest: rotateY(6deg); transform-origin: right center; }
+.gd-detail > div:nth-child(2) { --rest: translateY(22px); animation-delay: .05s; }
+.gd-detail > div:nth-child(3) { --rest: rotateY(-6deg); transform-origin: left center; animation-delay: .1s;
+  border-color: var(--gd-edge-hi); box-shadow: 0 1px 0 var(--gd-sheen) inset, var(--gd-shadow), var(--gd-glow); }
+@keyframes gd-in { from { opacity: 0; } }
+/* Only with a mouse: phones have no hover, so their cards stay put. */
+@media (hover: hover) and (pointer: fine) {
+  .gd-detail:hover > div:not(:hover) { transform: var(--rest) scale(.96); opacity: .5; }
+  .gd-detail > div:hover { z-index: 2; transform: translateY(-10px) scale(1.04); border-color: var(--gd-edge-hi);
+    box-shadow: 0 1px 0 var(--gd-sheen) inset, var(--gd-shadow-hi), var(--gd-glow-hi); }
+  .gd-detail > div:nth-child(2):hover { transform: translateY(12px) scale(1.04); }
+  .gd-detail > div:nth-child(2):hover .gd-snip:nth-of-type(odd) { transform: rotate(-1.8deg) translateX(-5px); }
+  .gd-detail > div:nth-child(2):hover .gd-snip:nth-of-type(even) { transform: rotate(1.4deg) translateX(8px); }
+}
 .gd-k { font: 600 11.5px var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--brand); }
 .gd-switch { display: inline-flex; gap: 2px; margin-top: 12px; padding: 3px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); }
 .gd-switch button { height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--text-2); font: 600 13px var(--font-ui); cursor: var(--cur-ptr, pointer); }
@@ -123,7 +139,18 @@ body.guides {
 .gd-facts li { display: flex; gap: 10px; color: var(--text-2); font-size: 14px; line-height: 1.45; }
 .gd-facts li b { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--brand-soft); color: var(--brand); font: 700 12px var(--font-ui); }
 .gd-h { margin: 0 0 12px; font: 600 13px var(--font-ui); color: var(--text); }
-.gd-snip { display: grid; gap: 6px; margin-bottom: 10px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+/* Policy examples sit on the card like slips of paper, turned a little. */
+.gd-snip { display: grid; gap: 6px; margin-bottom: 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
+  box-shadow: 0 12px 22px -16px rgba(0, 0, 0, .6); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.gd-snip:nth-of-type(odd) { transform: rotate(-1deg); }
+.gd-snip:nth-of-type(even) { transform: rotate(.8deg) translateX(4px); }
+/* The colour key above the examples: the same colours the report card uses. */
+.gd-key { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: -4px 0 14px; font: 500 12px var(--font-ui); color: var(--text-3); }
+.gd-key span { display: inline-flex; align-items: center; gap: 6px; }
+.gd-key i { width: 9px; height: 9px; border-radius: 50%; }
+.gd-key .good { background: var(--success); }
+.gd-key .unknown { background: var(--warn); }
+.gd-key .bad { background: var(--danger); }
 .gd-snip q { font: italic 400 14px/1.45 var(--font-text); color: var(--text); }
 .gd-snip small { font: 500 12px var(--font-ui); color: var(--text-3); }
 .gd-tag { justify-self: start; display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; font: 600 11px var(--font-ui); white-space: nowrap; }
@@ -168,21 +195,9 @@ body.guides {
 .gd-tagline em { font-style: normal; color: var(--brand); font-weight: 700; }
 .gd-perks { display: flex !important; flex-wrap: wrap; gap: 6px !important; padding: 0 !important; list-style: none; }
 .gd-perks li { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 13px !important; color: var(--text-2); }
-.gd-install { width: 100%; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--border); }
-.gd-install h3 { margin: 0 0 12px; font: 600 17px var(--font-display); }
-.gd-install h3 span { font: 500 13px var(--font-ui); color: var(--text-3); }
-.gd-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
-.gd-steps li { position: relative; display: grid; gap: 3px; justify-items: start; padding: 0 0 0 40px; counter-increment: step; }
-.gd-steps li::before { content: counter(step); position: absolute; left: 0; top: -1px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
-  background: var(--brand); color: var(--on-brand); font: 700 13px var(--font-ui); }
-.gd-steps li:not(:last-child)::after { content: ""; position: absolute; left: 12px; top: 28px; bottom: -8px; width: 2px; background: color-mix(in srgb, var(--brand) 25%, transparent); }
-.gd-steps b { font: 600 14.5px var(--font-ui); color: var(--text); }
-.gd-steps span { color: var(--text-2); font-size: 13.5px; line-height: 1.45; }
-.gd-steps code, .gd-note code { padding: 1px 6px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); font: 12.5px var(--font-mono); color: var(--text); }
-.gd-step-btn { height: 34px !important; margin-top: 4px; padding: 0 14px !important; font-size: 13px; }
-.gd-copy { display: inline-flex; align-items: center; gap: 8px; margin-top: 2px; }
-.gd-copy .gd-step-btn { margin-top: 0; border: 1px solid var(--border-strong); }
-.gd-note { margin: 12px 0 0; color: var(--text-3); font-size: 12.5px; }
+.gd-soon { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; margin: 6px 0 0; padding-top: 14px;
+  border-top: 1px solid var(--border); color: var(--text-2); font-size: 14px; }
+.gd-soon[hidden] { display: none; }
 .gd-modal { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; padding: 28px 28px 24px; border-radius: 20px;
   border: 1px solid var(--border-strong); color: var(--text); background: linear-gradient(160deg, var(--brand-soft), var(--surface) 55%);
   box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .5); }
@@ -200,6 +215,18 @@ body.guides {
   color: var(--text-3); font-size: 22px; line-height: 1; cursor: var(--cur-ptr, pointer); }
 .gd-modal-x:hover, .gd-modal-x:focus-visible { background: var(--surface-2); color: var(--text); outline: none; }
 
+/* Medium widths (a laptop with the side menu open, a tablet sideways): the content area, not the window, decides.
+   Two cards side by side with "How Inkwell helps" across the bottom, and no hint text to collide with the labels. */
+.gd { container-type: inline-size; }
+@container (max-width: 1000px) {
+  .gd-detail { grid-template-columns: 1fr 1fr; }
+  .gd-detail > div:nth-child(1) { --rest: rotateY(4deg); }
+  .gd-detail > div:nth-child(2) { --rest: translateY(14px); }
+  .gd-detail > div:nth-child(3) { --rest: none; grid-column: 1 / -1; }
+  .gd-hint { display: none; }
+  .gd-row3 { grid-template-columns: 1fr; }
+}
+
 /* Phones and small tablets: circles become a swipeable row, the details stack. */
 @media (max-width: 860px) {
   .gd-map { height: auto; padding: 18px 8px 14px; overflow-x: auto; scroll-snap-type: x mandatory; }
@@ -209,9 +236,8 @@ body.guides {
   .gd-stop.up .gd-pin { order: 0; }
   .gd-pin { width: 56px; height: 56px; }
   .gd-lab b { font-size: 14px; }
-  .gd-detail { grid-template-columns: 1fr; }
-  .gd-detail::before { display: none; }
-  .gd-detail > div + div { border-left: 0; border-top: 1px solid var(--border); }
+  .gd-detail { grid-template-columns: 1fr; gap: 14px; perspective: none; }
+  .gd-detail > div, .gd-detail > div:nth-child(n) { --rest: none; transform: none; }
   .gd-row3 { grid-template-columns: 1fr; }
   .gd-modal { padding: 24px 20px 20px; }
 }
@@ -219,5 +245,5 @@ body.guides {
   .js .gd-reveal, .js .gd-reveal-in { transform: none; }
   .gd-dot { display: none; }
   .gd-detail > div { animation: none; }
-  .gd-pin, .gd-short, .gd-detail::before { transition: none; }
+  .gd-pin, .gd-short, .gd-detail > div, .gd-snip { transition: none; }
 }
