@@ -94,11 +94,30 @@ class ExtractionTests(unittest.TestCase):
         self.assertTrue(looks_like_policy(policy, "https://a.example/legal"))
         self.assertFalse(looks_like_policy("Welcome to our shop. Buy shoes today. " * 80, "https://a.example/"))
 
+    def test_policy_title_variants_help_identify_short_policy_pages(self):
+        body = "We collect your personal information and use your information to provide our services. " * 8
+        examples = ["Acme | Privacy Notice", "Your Privacy Statement", "Notice of Privacy Practices", "Data Protection Notice"]
+        for title in examples:
+            with self.subTest(title=title):
+                self.assertTrue(looks_like_policy(body, "https://a.example/legal", title))
+        self.assertFalse(looks_like_policy("Welcome to Acme", "https://a.example/", "Privacy Notice"))
+        self.assertFalse(looks_like_policy("A short welcome message. " * 20, "https://a.example/", "Privacy Notice"))
+
     def test_finding_the_policy_link(self):
         links = [("Cookie policy", "https://a.example/cookies"), ("Do Not Sell", "https://a.example/privacy-choices"),
                  ("Privacy Policy", "https://a.example/legal/privacy"), ("Blog", "https://a.example/blog")]
         self.assertEqual(best_link(links, "https://a.example/"), ("https://a.example/legal/privacy", "Privacy Policy"))
         self.assertIsNone(best_link([("Blog", "https://a.example/blog")], "https://a.example/"))
+
+    def test_finding_alternative_policy_link_labels(self):
+        examples = [
+            ("Privacy Notice", "https://a.example/privacy-notice"),
+            ("Your Privacy Statement", "https://a.example/legal/privacy"),
+            ("Notice of Privacy Practices", "https://a.example/privacy"),
+            ("Data Protection Notice", "https://a.example/data-protection"),
+        ]
+        found = sum(best_link([(label, href)], "https://a.example/") == (href, label) for label, href in examples)
+        self.assertEqual(found, len(examples))
 
     def test_site_name(self):
         self.assertEqual([site_name(u) for u in ["https://www.walgreens.com/x", "https://bbc.co.uk/", "https://policies.google.com/privacy"]],
@@ -119,6 +138,13 @@ class FlowTests(unittest.TestCase):
             result = read_policy("https://a.example/privacy")
         self.assertEqual((result["status"], result["site"]), ("ok", "A"))
         self.assertIn("We collect", result["text"])
+
+    def test_short_policy_with_notice_title_is_read_directly(self):
+        body = "We collect your personal information and use your information to provide our services. " * 8
+        html = f"<html><head><title>Acme | Privacy Notice</title></head><body><main><h1>Acme | Privacy Notice</h1><p>{body}</p></main></body></html>"
+        with self.pages({"https://a.example/legal": html}):
+            result = read_policy("https://a.example/legal")
+        self.assertEqual(result["status"], "ok")
 
     def test_homepage_asks_before_using_what_it_found(self):
         home = '<body><p>Welcome to our shop.</p><footer><a href="/privacy">Privacy Policy</a></footer></body>'
@@ -153,6 +179,39 @@ class FlowTests(unittest.TestCase):
             with self.assertRaises(FetchError) as caught:
                 read_policy("https://a.example/privacy", confirmed=True)
         self.assertIn("copy the policy text", caught.exception.detail)
+
+    # ---- Smaller sites ----
+
+    def test_policy_inside_an_aside_is_read(self):
+        html = f'<body><aside class="sidebar"><p>Side menu</p></aside><main><aside class="text-rich-text w-richtext">{POLICY_BODY}</aside></main></body>'
+        text = to_text(extract(html, "https://a.example/privacy-policy"))
+        self.assertIn("We collect", text)
+        self.assertNotIn("Side menu", text)
+
+    def test_a_home_page_that_talks_about_data_is_not_the_policy(self):
+        home = ("<body><main>" + "<p>Your data is safe with us. We protect your personal information and your data with bank-level privacy. "
+                "No third-party sharing of your information without consent.</p>" * 6 + '</main><footer><a href="/privacy-policy">Privacy Policy</a></footer></body>')
+        with self.pages({"https://a.example/": home}):
+            result = read_policy("https://a.example/")
+        self.assertEqual((result["status"], result["url"]), ("confirm", "https://a.example/privacy-policy"))
+
+    def test_an_error_page_instead_of_the_policy_is_reported(self):
+        def fake(url, deadline):
+            return fetcher.Page("https://a.example/Error.htm?ref=1", "<body><p>We'll be right back!</p></body>", "text/html")
+        with mock.patch.object(fetcher, "download", side_effect=fake):
+            with self.assertRaises(FetchError) as caught:
+                read_policy("https://a.example/about/privacy", confirmed=True)
+        self.assertIn("automated readers", caught.exception.detail)
+
+    def test_the_main_site_is_tried_for_a_subdomain(self):
+        with self.pages({"https://app.a.example/": "<body><div id=root></div></body>", "https://www.a.example/privacy": f"<body>{POLICY_BODY}</body>"}):
+            result = read_policy("https://app.a.example/")
+        self.assertEqual((result["status"], result["url"]), ("confirm", "https://www.a.example/privacy"))
+
+    def test_a_confirmed_page_with_no_privacy_wording_is_refused(self):
+        with self.pages({"https://a.example/privacy": "<body><main>" + "<p>Choose your country to continue to the right site.</p>" * 12 + "</main></body>"}):
+            with self.assertRaises(FetchError):
+                read_policy("https://a.example/privacy", confirmed=True)
 
 
 if __name__ == "__main__":

@@ -2,6 +2,21 @@
 // reminds people about requests that are due. It never reads pages by itself; the popup does that on a click.
 import { DAY, apiBase, getSettings, listRequests, saveRequests, saveSettings, shortDate } from "./common.js";
 
+async function badge(tabId, count) {
+  await chrome.action.setBadgeBackgroundColor({ tabId, color: "#b8322a" });
+  await chrome.action.setBadgeText({ tabId, text: count ? String(count) : "" });
+}
+async function restoreBadge(tabId, url) {
+  try {
+    const key = `result:${new URL(url).origin}`;
+    const result = (await chrome.storage.local.get(key))[key];
+    await badge(tabId, result?.report?.checks?.filter((c) => c.tone === "bad").length || 0);
+  } catch { /* Browser-internal page or closed tab. */ }
+}
+chrome.tabs.onUpdated.addListener((id, change, tab) => { if (change.url || change.status === "complete") restoreBadge(id, tab.url); });
+chrome.tabs.onActivated.addListener(async ({ tabId }) => {
+  try { const tab = await chrome.tabs.get(tabId); await restoreBadge(tabId, tab.url); } catch { /* Tab closed. */ }
+});
 const GPC_RULE = 1;
 const ALL_TYPES = ["main_frame", "sub_frame", "stylesheet", "script", "image", "font", "object", "xmlhttprequest",
   "ping", "csp_report", "media", "websocket", "other"];
@@ -24,23 +39,60 @@ async function idToken() {
     return null;
   }
   const data = await response.json();
+  if ((await chrome.storage.local.get("auth")).auth?.refreshToken !== auth.refreshToken) return null;
   if (data.refresh_token && data.refresh_token !== auth.refreshToken) await chrome.storage.local.set({ auth: { ...auth, refreshToken: data.refresh_token } });
   await chrome.storage.session.set({ token: { value: data.id_token, exp: Date.now() + Number(data.expires_in || 3600) * 1000 } });
   return data.id_token;
 }
 
-async function signOut() {
+async function signOut(website = false) {
+  await listRequests(); // Migrate older requests while their owner is still known.
   await chrome.storage.local.remove("auth");
-  await chrome.storage.session.remove("token");
+  const session = await chrome.storage.session.get(null);
+  await chrome.storage.session.remove(Object.keys(session).filter((key) => key === "token" || key === "pending" || key.startsWith("result:")));
+  const stored = await chrome.storage.local.get(null);
+  await chrome.storage.local.remove(Object.keys(stored).filter((key) => key.startsWith("result:")));
+  for (const tab of await chrome.tabs.query({})) { if (tab.id) await badge(tab.id, 0); }
+  const notifications = await chrome.notifications.getAll();
+  for (const id of Object.keys(notifications)) { if (id.startsWith("request:")) await chrome.notifications.clear(id); }
+  if (website) {
+    const settings = await getSettings();
+    await chrome.tabs.create({ url: `${apiBase(settings)}/connect.html?mode=signout`, active: false });
+  }
+}
+
+function trustedSite(sender) {
+  return getSettings().then((settings) => {
+    try { return new URL(sender.url).origin === new URL(apiBase(settings)).origin; } catch { return false; }
+  });
+}
+async function syncAuth(auth, sender) {
+  if (!(await trustedSite(sender))) return false;
+  if (!auth) {
+    if ((await chrome.storage.local.get("auth")).auth) await signOut();
+    return true;
+  }
+  // Older deployed connect pages send email but no uid. Keep that handoff working.
+  if (!auth.open && (!auth.refreshToken || !auth.apiKey || (!auth.uid && !auth.email))) return false;
+  const previous = (await chrome.storage.local.get("auth")).auth;
+  const sameUser = previous?.open && auth.open || previous && !previous.open && !auth.open &&
+    (previous.uid && auth.uid ? previous.uid === auth.uid : previous.email && previous.email === auth.email);
+  if (previous && !sameUser) await signOut();
+  const nextAuth = auth.open ? { open: true } : {
+    ...(auth.uid || (previous?.email === auth.email && previous?.uid) ? { uid: auth.uid || previous.uid } : {}),
+    refreshToken: auth.refreshToken, apiKey: auth.apiKey,
+    email: auth.email || "", name: auth.name || "" };
+  if (JSON.stringify(previous) !== JSON.stringify(nextAuth)) {
+    await chrome.storage.local.set({ auth: nextAuth });
+    await chrome.storage.session.remove("token");
+  }
+  return true;
 }
 
 /** The connect page on Inkwell's site handed over a sign-in: keep it, close that tab, go back to the checked page. */
 async function connected(auth, sender) {
-  const settings = await getSettings();
-  if (!sender.url || new URL(sender.url).origin !== new URL(apiBase(settings)).origin) return false;
-  await chrome.storage.local.set({ auth: auth.open ? { open: true } :
-    { refreshToken: auth.refreshToken, apiKey: auth.apiKey, email: auth.email || "", name: auth.name || "" } });
-  await chrome.storage.session.remove("token");
+  if (!(await trustedSite(sender))) throw new Error("This website does not match the server in the extension’s Settings. Open Inkwell from the extension and try again.");
+  if (!(await syncAuth(auth, sender))) throw new Error("The website sent incomplete sign-in data. Reload this page and try again.");
   const { returnTo } = await chrome.storage.session.get("returnTo");
   await chrome.storage.session.remove("returnTo");
   setTimeout(async () => {
@@ -90,8 +142,8 @@ async function checkRequests() {
     if (now > r.dueAt && !r.remindedLate) {
       notify(r.id, `${r.company} is late`, `They haven't answered your “${r.title}” request, due ${shortDate(r.dueAt)}. You can send a reminder.`);
       r.remindedLate = changed = true;
-    } else if (now > r.dueAt - 7 * DAY && now <= r.dueAt && !r.remindedSoon) {
-      notify(r.id, `${r.company} has a week left`, `Your “${r.title}” request is due ${shortDate(r.dueAt)}. Has it been answered?`);
+    } else if (now > r.dueAt - 5 * DAY && now <= r.dueAt && !r.remindedSoon) {
+      notify(r.id, `${r.company} has five days left`, `Your “${r.title}” request is due ${shortDate(r.dueAt)}. Has it been answered?`);
       r.remindedSoon = changed = true;
     }
   }
@@ -105,7 +157,9 @@ function notify(id, title, message) {
 /* ---------- Wiring ---------- */
 
 chrome.runtime.onInstalled.addListener(() => { syncGpc(); chrome.alarms.create("requests", { periodInMinutes: 360 }); });
-chrome.runtime.onStartup.addListener(() => { syncGpc(); checkRequests(); });
+chrome.runtime.onStartup.addListener(async () => { syncGpc(); checkRequests();
+  for (const tab of await chrome.tabs.query({})) restoreBadge(tab.id, tab.url);
+});
 chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name === "requests") checkRequests(); });
 // Chrome may close the popup while it asks for a permission; finish what the person asked for here.
 chrome.permissions.onAdded.addListener(async (added) => {
@@ -128,7 +182,15 @@ chrome.notifications.onClicked.addListener((id) => {
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   const handlers = {
     token: () => idToken(),
-    "sign-out": () => signOut(),
+    "sign-out": () => signOut(!!message.website),
+    "auth-state": () => syncAuth(message.auth, sender),
+    "website-signed-out": async () => {
+      if (!(await trustedSite(sender))) return false;
+      await signOut();
+      if (sender.tab?.id && new URL(sender.url).pathname === "/connect.html") await chrome.tabs.remove(sender.tab.id);
+      return true;
+    },
+    badge: () => badge(message.tabId, message.count),
     "connect-start": async () => {
       await chrome.storage.session.set({ returnTo: message.tabId });
       const settings = await getSettings();
@@ -141,9 +203,9 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   };
   const handler = handlers[message?.type];
   if (!handler) return false;
-  // Only the connect message may come from a web page (through bridge.js); the rest come from the extension's own pages.
-  if (message.type !== "connect" && sender.id !== chrome.runtime.id) return false;
-  if (message.type !== "connect" && sender.url && !sender.url.startsWith(chrome.runtime.getURL(""))) return false;
+  // Only origin-validated authentication messages may come from the website bridge.
+  if (!["connect", "auth-state", "website-signed-out"].includes(message.type) && sender.id !== chrome.runtime.id) return false;
+  if (!["connect", "auth-state", "website-signed-out"].includes(message.type) && sender.url && !sender.url.startsWith(chrome.runtime.getURL(""))) return false;
   Promise.resolve(handler()).then((value) => reply({ ok: true, value }), (error) => reply({ ok: false, error: String(error?.message || error) }));
   return true;
 });

@@ -18,3 +18,17 @@ body.page { width: auto; max-height: none; min-height: 100vh; background: #f1f2f
 .bar i { display: block; height: 100%; background: var(--brand); }
 .empty { background: #fff; border: 1px dashed #c3c8dc; border-radius: 12px; padding: 22px; color: var(--ink-2); }
 @media (max-width: 760px) { .rq { grid-template-columns: 1fr 1fr; } .rq .actions { grid-column: 1 / -1; justify-content: flex-start; } }
+body.page { background:#f6f5f0; }
+.wrap h1 { color:#111; }
+.rq { grid-template-columns:minmax(0,1fr) auto; gap:8px 16px; padding:20px; border-color:var(--line); }
+.request-title { font-size:16px; }
+.rq > div:nth-child(2) { grid-column:1; grid-row:2; color:var(--ink-3); font-size:13px; }
+.rq .st { grid-column:2; grid-row:1; }
+.rq > div:nth-child(4) { grid-column:1 / -1; }
+.rq .actions { grid-column:1 / -1; }
+.bar { background:#e5e2da; }
+.st.wait { background:var(--yel-bg); color:var(--yel); }
+.overdue-help { grid-column:1 / -1; border-top:1px solid var(--line); padding-top:12px; color:var(--ink-3); font-size:13px; }
+.rq.late { border-color:var(--red-line); }
+@media(max-width:500px) { .wrap { padding:20px 12px; } .rq { padding:14px; } .request-title { font-size:14px; } }
+.reminder-draft { white-space:pre-wrap; overflow-wrap:anywhere; background:#f6f5f0; padding:12px; border-radius:8px; color:#333; }

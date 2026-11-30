@@ -18,7 +18,36 @@ export async function startAuth() {
     import(`${FIREBASE_SDK}/firebase-app.js`), import(`${FIREBASE_SDK}/firebase-auth.js`)]);
   const auth = fb.getAuth(initializeApp(config.firebase));
   await fb.setPersistence(auth, fb.browserLocalPersistence);
-  return (context = { enabled: true, guest: !!config.guest, auth, fb });
+  context = { enabled: true, guest: !!config.guest, auth, fb };
+  // The extension bridge is limited to this website's configured origin.
+  const publish = (user) => window.postMessage({ source: "inkwell-page", type: "auth-state", auth: user ? {
+    uid: user.uid, refreshToken: user.refreshToken, apiKey: auth.app.options.apiKey,
+    email: user.email || "", name: user.displayName || (user.email || "").split("@")[0],
+  } : null }, location.origin);
+  fb.onIdTokenChanged(auth, publish);
+  window.addEventListener("message", (event) => {
+    if (event.source === window && event.origin === location.origin && event.data?.source === "inkwell-ext" && event.data.type === "ready") {
+      currentUser(context).then(publish);
+    }
+  });
+  return context;
+}
+
+/** Give the extension time to clear its session before a sign-out redirect unloads this page. */
+export function syncExtensionSignOut() {
+  return new Promise((resolve) => {
+    const requestId = crypto.randomUUID();
+    const finish = (ok) => { clearTimeout(timer); window.removeEventListener("message", receive); resolve(ok); };
+    const receive = (event) => {
+      if (event.source !== window || event.origin !== location.origin || event.data?.source !== "inkwell-ext" ||
+          event.data.type !== "auth-synced" || event.data.requestId !== requestId) return;
+      finish(event.data.ok === true);
+    };
+    // Sign-out on the website must also work when the extension is absent or disabled.
+    const timer = setTimeout(() => finish(false), 3000);
+    window.addEventListener("message", receive);
+    window.postMessage({ source: "inkwell-page", type: "auth-state", auth: null, requestId }, location.origin);
+  });
 }
 
 /** Resolves with the signed-in user (or null) once Firebase has restored any saved session. */

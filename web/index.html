@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Inkwell · Know what you agreed to</title>
   <meta name="description" content="Paste any privacy policy and find out in seconds if they sell your data, share it with advertisers or let you delete it, with the exact sentence as proof. Free, no sign-up.">
-  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="icon" href="logo.svg?v=2" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="community.css">
+  <link rel="stylesheet" href="tour.css">
   <script>document.documentElement.classList.add("js"); try { var t = localStorage.getItem("inkwell-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <script src="config.js"></script>
   <script type="module" src="home.js"></script>
@@ -20,7 +21,7 @@
 </head>
 <body class="home">
   <header class="nav">
-    <a class="brand" href="/"><img class="brand-mark" src="logo.svg" alt=""><span class="brand-name">Inkwell</span></a>
+    <a class="brand" href="/"><img class="brand-mark" src="logo.svg?v=2" alt=""><span class="brand-name">Inkwell</span></a>
     <nav class="nav-links" aria-label="Sections">
       <a href="#how">How it works</a>
       <a href="#checks">What we check</a>
@@ -63,28 +64,25 @@
         </ul>
       </div>
 
-      <div class="hero-demo rise" style="--d:2" aria-label="Example report card for a fictional app">
-        <div class="demo-card" id="demo">
-          <div class="demo-head">
-            <div>
-              <p class="eyebrow">Privacy report card</p>
-              <p class="demo-title">Pigeonpost Privacy Policy</p>
+      <div class="hero-3d rise" style="--d:2" aria-label="Example report for a fictional app: what its policy means">
+        <div class="hv-stage" id="demo">
+          <div class="hv-floor" aria-hidden="true"></div>
+          <div class="hv-rig">
+            <div class="hv-paper hv-back2" aria-hidden="true"></div>
+            <div class="hv-paper hv-back1" aria-hidden="true"></div>
+            <div class="hv-paper hv-front">
+              <div class="h3-head"><p class="eyebrow">Pigeonpost Privacy Policy</p><span class="demo-badge">Fictional example</span></div>
+              <div class="hv-lines" aria-hidden="true"><i></i><i></i><i class="g-red"></i><i></i><i></i><i class="g-red"></i><i></i><i class="g-yel"></i><i></i><i></i><i class="g-grn"></i><i></i></div>
             </div>
-            <span class="demo-badge">Fictional example</span>
+            <ul class="hv-cards">
+              <li class="hv-far good" aria-hidden="true" style="--x:60%;--y:12%;--z:-160px;--n:0"><span class="dot"></span>Deletes messages after 30 days</li>
+              <li class="bad beam" style="--x:50%;--y:10%;--z:150px;--n:1"><span class="dot"></span>Shares your data with advertisers<b>Yes</b></li>
+              <li class="bad beam" style="--x:56%;--y:30%;--z:210px;--n:2"><span class="dot"></span>Collects your location<b>Yes</b></li>
+              <li class="unknown beam" style="--x:53%;--y:51%;--z:130px;--n:3"><span class="dot"></span>Sells your data<b>Not said</b></li>
+              <li class="good" style="--x:48%;--y:71%;--z:90px;--n:4"><span class="dot"></span>Lets you delete your data<b>Yes</b></li>
+            </ul>
           </div>
-          <ul class="demo-rows">
-            <li class="bad"><span class="ic">!</span><span class="t">Shares your data with advertisers</span><span class="v">Yes</span></li>
-            <li class="bad"><span class="ic">!</span><span class="t">Collects your location</span><span class="v">Yes</span></li>
-            <li class="good"><span class="ic">✓</span><span class="t">Lets you delete your data</span><span class="v">Yes</span></li>
-            <li class="good"><span class="ic">✓</span><span class="t">Deletes messages after you leave</span><span class="v">30 days</span></li>
-            <li class="unknown"><span class="ic">?</span><span class="t">Sells your data</span><span class="v">Not mentioned</span></li>
-          </ul>
-          <div class="demo-receipt">
-            <span class="q">“</span>We share your personal information with advertising partners and analytics providers…
-            <span class="src">Paragraph 4 · exact quote</span>
-          </div>
-          <div class="demo-action"><span class="ic">⊘</span><span><strong>Opt out of targeted ads</strong><br>Settings › Privacy</span></div>
-          <span class="scan" aria-hidden="true"></span>
+          <div class="hv-well" id="hero-well" aria-hidden="true"></div>
         </div>
       </div>
     </section>
@@ -95,17 +93,14 @@
         <h2 class="reveal">Privacy policies are written so you won't read them.<br><span class="accent">So we read them for you.</span></h2>
         <div class="pain">
           <article class="reveal" style="--d:0">
-            <span class="pain-ic" aria-hidden="true">📜</span>
             <h3>Thousands of words of legalese</h3>
             <p>Written by lawyers, for lawyers, and updated whenever they like.</p>
           </article>
           <article class="reveal" style="--d:1">
-            <span class="pain-ic" aria-hidden="true">🔎</span>
             <h3>The part that matters is in paragraph 37</h3>
             <p>“We may share your information with trusted partners.” Which partners? What do they get?</p>
           </article>
           <article class="reveal" style="--d:2">
-            <span class="pain-ic" aria-hidden="true">✍️</span>
             <h3>You agree with one click</h3>
             <p>Sign up, accept, move on. Most people never find out what they said yes to.</p>
           </article>
@@ -130,8 +125,8 @@
         </li>
         <li class="reveal" style="--d:2">
           <span class="step-n">3</span>
-          <h3>Decide, your way</h3>
-          <p>See what the policy allows, which parts you can limit, and the exact sentence behind each answer. Then take the steps, agree anyway, or walk away. Your call.</p>
+          <h3>You decide</h3>
+          <p>See what the policy allows, which parts you can limit, and the exact sentence behind each answer. Then follow the steps, agree anyway, or skip the service.</p>
         </li>
       </ol>
     </section>
@@ -139,7 +134,7 @@
     <!-- What we check -->
     <section class="wrap section" id="checks">
       <p class="kicker reveal">What we check</p>
-      <h2 class="reveal">The eight questions that actually matter</h2>
+      <h2 class="reveal">The eight questions we answer</h2>
       <div class="check-grid">
         <article class="reveal" style="--d:0"><span class="cg-ic bad">$</span><h3>Do they sell my data?</h3><p>Including the “sharing may count as a sale” wording that state privacy laws require.</p></article>
         <article class="reveal" style="--d:1"><span class="cg-ic bad">◎</span><h3>Is it used for targeted ads?</h3><p>Interest-based ads, ad partners and tracking across sites.</p></article>
@@ -157,8 +152,8 @@
       <div class="wrap receipts">
         <div class="reveal">
           <p class="kicker">Why trust it</p>
-          <h2>No summaries. No made-up answers. <span class="accent">Just receipts.</span></h2>
-          <p class="lead">AI summaries can sound confident and still be wrong. Inkwell never puts words in a company's mouth: every verdict points to the exact sentence it's based on, so you can check it yourself in one click.</p>
+          <h2>Every answer comes with <span class="accent">its sentence.</span></h2>
+          <p class="lead">A summary can sound sure of itself and still be wrong. Inkwell doesn't reword what the company said. Each answer links to the sentence it comes from, so you can read it yourself.</p>
           <a class="btn btn-primary btn-xl" href="app.html" data-cta>Try it on a policy you've accepted <span aria-hidden="true">→</span></a>
         </div>
         <figure class="receipt-demo reveal" style="--d:1">
@@ -173,7 +168,7 @@
     <!-- Free vs account -->
     <section class="wrap section" id="free">
       <p class="kicker reveal">Free vs account</p>
-      <h2 class="reveal">Start without an account. Unlock everything for $0.</h2>
+      <h2 class="reveal">Start without an account. The account is free too.</h2>
       <div class="plans">
         <article class="plan reveal" style="--d:0">
           <h3>Free check</h3>
@@ -188,7 +183,7 @@
         <article class="plan featured reveal" style="--d:1">
           <span class="ribbon">Recommended</span>
           <h3>Free account</h3>
-          <p class="price">$0 <small>· sign up in 10 seconds</small></p>
+          <p class="price">$0 <small>· no card needed</small></p>
           <ul>
             <li><strong>Your privacy report card:</strong> what you'd be agreeing to, with the exact sentence behind each answer</li>
             <li><strong>Your steps:</strong> opt-out links from the policy, plus ready-to-send opt-out and deletion emails</li>
@@ -247,7 +242,7 @@
     <!-- Final CTA -->
     <section class="final">
       <div class="wrap reveal">
-        <h2>Your data. Your call.</h2>
+        <h2>Read the policy before you agree to it.</h2>
         <p>Check your first policy in under a minute. No account needed.</p>
         <a class="btn btn-xl btn-light" href="app.html" data-cta>Check a policy free <span aria-hidden="true">→</span></a>
       </div>
@@ -256,10 +251,10 @@
 
   <footer class="home-footer">
     <div class="wrap">
-      <a class="brand" href="/"><img class="brand-mark" src="logo.svg" alt=""><span class="brand-name">Inkwell</span></a>
+      <a class="brand" href="/"><img class="brand-mark" src="logo.svg?v=2" alt=""><span class="brand-name">Inkwell</span></a>
       <p>Inkwell by Token Economy · University of Maryland</p>
       <p class="fine">Not legal advice. Verdicts are based on the wording of the text you submit and may miss things said in other words.</p>
-      <nav aria-label="Footer"><a href="#about">About</a><a href="#privacy">Privacy promise</a><a href="#faq">FAQ</a><a href="reviews.html">Reviews</a><a href="guides.html">Guides</a><a href="app.html">Open Inkwell</a></nav>
+      <nav aria-label="Footer"><a href="#about">About</a><a href="#privacy">Privacy promise</a><a href="#faq">FAQ</a><a href="reviews.html">Reviews</a><a href="guides.html">Guides</a><a href="data-map.html">Data map</a><a href="app.html">Open Inkwell</a></nav>
     </div>
   </footer>
 </body>

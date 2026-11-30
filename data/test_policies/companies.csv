@@ -8,6 +8,7 @@ P06,Uber,https://www.uber.com,
 P07,Instacart,https://www.instacart.com,
 P08,Grubhub,https://www.grubhub.com,https://www.grubhub.com/legal/privacy-policy
 P09,Netflix,https://www.netflix.com,
+P10,Deezer,https://www.deezer.com,https://www.deezer.com/legal/personal-datas
 P11,Pandora,https://www.pandora.com,
 P12,Paramount+,https://www.paramountplus.com,https://privacy.paramount.com/en/policy
 P13,TikTok,https://www.tiktok.com,https://www.tiktok.com/legal/page/us/privacy-policy/en
@@ -38,3 +39,33 @@ P37,Substack,https://substack.com,
 P38,Dropbox,https://www.dropbox.com,
 P39,Letterboxd,https://letterboxd.com,
 P40,Bumble,https://bumble.com,
+P41,Plausible Analytics,https://plausible.io,https://plausible.io/privacy
+P42,Fathom Analytics,https://usefathom.com,https://usefathom.com/privacy
+P43,Buttondown,https://buttondown.com,https://buttondown.com/legal/privacy
+P44,Pinboard,https://pinboard.in,https://pinboard.in/privacy/
+P45,Kagi,https://kagi.com,https://kagi.com/privacy
+P46,Mullvad,https://mullvad.net,https://mullvad.net/en/help/privacy-policy
+P47,Overcast,https://overcast.fm,https://overcast.fm/privacy
+P48,Panic,https://panic.com,https://panic.com/privacy/
+P49,Omni Group,https://www.omnigroup.com,https://www.omnigroup.com/legal/privacy
+P50,Cultured Code,https://culturedcode.com,
+P51,Simple Analytics,https://www.simpleanalytics.com,
+P52,Ghost,https://ghost.org,https://ghost.org/privacy/
+P53,Death Wish Coffee,https://www.deathwishcoffee.com,https://www.deathwishcoffee.com/policies/privacy-policy
+P54,Tattly,https://tattly.com,https://tattly.com/policies/privacy-policy
+P55,Brooklinen,https://www.brooklinen.com,https://www.brooklinen.com/policies/privacy-policy
+P56,Bellroy,https://bellroy.com,
+P57,Ugmonk,https://ugmonk.com,https://ugmonk.com/policies/privacy-policy
+P58,Carrd,https://carrd.co,
+P59,Flexibits,https://flexibits.com,https://flexibits.com/privacy
+P60,Chubbies,https://www.chubbiesshorts.com,
+P61,Obsidian,https://obsidian.md,https://obsidian.md/privacy
+P62,Standard Notes,https://standardnotes.com,https://standardnotes.com/legal/privacy
+P63,Transistor,https://transistor.fm,https://transistor.fm/privacy/
+P64,Ko-fi,https://ko-fi.com,https://more.ko-fi.com/privacy
+P65,Fishwife,https://eatfishwife.com,https://eatfishwife.com/policies/privacy-policy
+P66,Fly By Jing,https://flybyjing.com,https://flybyjing.com/policies/privacy-policy
+P67,Brightland,https://www.brightland.co,https://www.brightland.co/policies/privacy-policy
+P68,Salt & Straw,https://saltandstraw.com,https://saltandstraw.com/policies/privacy-policy
+P69,Philz Coffee,https://www.philzcoffee.com,
+P70,Tartine Bakery,https://tartinebakery.com,
