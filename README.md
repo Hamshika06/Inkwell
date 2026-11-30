@@ -1,175 +1,176 @@
 # Inkwell
 
-**By Token Economy** · DATA/MSML 641: Natural Language Processing, UMD (Fall 2026)
+**Know what you’re agreeing to before you click “I agree.”**
 
-> We help students, everyday consumers, and small-business owners find out what a privacy policy actually says — and where it says nothing at all — by automatically identifying and classifying its clauses, instead of asking them to read the whole thing or trust an AI-generated summary.
-
-Inkwell **identifies and classifies clauses** in a privacy policy against a fixed set of categories (data collection, sharing, retention, deletion rights, and so on). Every category assignment is tied to the exact clause that produced it — never a generated summary or paraphrase — and where a category has no matching clause anywhere in the policy, Inkwell reports that explicitly instead of guessing. There is no generative model and no LLM API anywhere in the pipeline.
+Inkwell reads privacy policies and shows what the policy says about your data, with the exact sentences behind its findings. It also looks for practical ways to limit data use, such as opt out links, privacy settings, and request contacts.
 
 **Try it live:** [inkwell-846713605562.us-east1.run.app](https://inkwell-846713605562.us-east1.run.app/)
 
-**Quick links:** [Weekly reports](reports/) · [Run the classifier and demo](Documentation/EXPERIMENTS.md) 
-
-**Risk screening:** Analysis results also include an experimental 0–100 score
-for five explicit clause practices, with source evidence and separate review
-gaps. See [scoring rules and limitations](Documentation/RISK_SCORING.md).
-
----
-
-## Problem and user
-
-- **Who it's for:** Students, everyday consumers, and small-business owners — people who routinely have to agree to privacy policies but have no practical way to check what one actually commits to.
-- **What they do today:** Skim or skip policies entirely, search with Ctrl+F, or ask a general-purpose chatbot for a summary.
-- **Why it hurts:** Privacy policies are long, dense, and written to be skipped. People agree to terms they haven't read, can't easily tell what a policy actually covers, and struggle to act on rights (like deletion) the policy may or may not spell out. Small-business owners face the same problem when vetting a vendor's policy, and students face it when comparing apps and services aimed at them.
-
-
-**Inkwell's difference:** every category label is anchored to a real clause the user can check, and gaps are reported as gaps, not filled in.
-
 ## What Inkwell does
 
-Inkwell works in two stages.
+Enter a privacy policy URL, paste its text, or upload a `.txt` or `.md` file. Inkwell analyzes the policy and provides:
 
-**Stage 1 — Extraction and classification.** Inkwell segments a privacy policy and classifies every segment into one or more fixed categories (e.g., Third Party Sharing, Retention, Access/Edit/Deletion, Data Security). This single pass produces everything downstream:
+- **A report card** with eight checks about data sales, targeted ads, sharing, location collection, retention, deletion, opt outs, and policy changes.
+- **Exact evidence sentences** from the policy for you to inspect.
+- **Possible next steps:** links to settings and opt out pages, plus prepared access, deletion, or opt out emails when the policy provides a contact address. Inkwell never sends these messages for you.
+- **A topic breakdown** showing which parts of the policy the classifier found for each topic.
+- **A Data Map** showing who the policy says receives your data, with links back to the supporting sentences and available ways to limit sharing.
+- **Common questions** and a paragraph by paragraph document view.
+- **Text and JSON exports** of the analysis.
 
-- **Common FAQs, answered from the extracted clauses.** Questions people ask about almost any policy — "Can I delete my data, and how?", "Do they sell it to third parties?", "How long do they keep it?" — are answered directly from the classified clauses for the relevant categories, with the source text attached. These aren't generated answers; they're the clauses the classifier already found, organized by the question they answer.
-- **Silence detection.** Inkwell checks the full category schema against what was actually found and flags any category with no matching clause anywhere in the policy, rather than assuming coverage. Silence is reported as silence, not filled in with a guess.
+The report card’s eight checks and the model’s five classification topics serve different purposes. The checks make findings easier to act on; the topics organize paragraphs in the policy breakdown.
 
-**Stage 2 — Open Q&A.** Once a policy is classified, the user can ask their own question, not just the common ones Stage 1 already covers. Inkwell retrieves the most relevant classified segment(s) for the question and returns the matching clause(s) and category label(s) — never a generated answer.
+## Use the web app
+
+1. Open the [Inkwell app](https://inkwell-846713605562.us-east1.run.app/).
+2. Paste policy text, enter a policy or website URL, or upload a `.txt` or `.md` file.
+3. If you entered a website URL and Inkwell finds a likely policy page, confirm that it found the right page.
+4. Select **Check**.
+5. Review the report card, open findings to inspect their cited sentences, and follow any steps you choose.
+6. Explore **Topics**, **Common questions**, and **Document** in the full breakdown.
+7. Open **Data Map** to explore named recipients and the policy evidence for each connection. Where the report offers an action to limit a practice, the map shows its effect on your exposure score.
+
+Use the sample policy in the app to try a check without submitting a policy of your own.
+
+### Free checks and accounts
+
+You can check a policy without signing in. Guest checks:
+
+- Accept policies up to **300 KB**.
+- Are rate limited.
+- Show a limited preview: the report card is not included.
+- Are not saved to your dashboard.
+
+A free account provides the full report card and enables:
+
+- A dashboard of saved checks.
+- Side by side policy comparison.
+- Saved priorities, choices, and completed steps.
+- Reviews of Inkwell.
+
+The API accepts up to **1 MB** of policy text for signed in checks, with a maximum of **200 paragraphs** per analysis. Sign in with Google, GitHub, or email and password when those methods are configured for the deployment. Email and password accounts must confirm their email address.
+
+## Reading a report
+
+Each report card check has a plain language finding and, when available, exact supporting sentences. The wording checks distinguish some important differences. For example, a statement that a company does not sell data should not be treated the same as a statement that it may sell data.
+
+Inkwell can show **Not mentioned** when it finds no matching wording. That means the system did not find a matching clause; it does not prove that the policy is silent on the subject or that the practice does not happen.
+
+The topic breakdown classifies paragraphs into five broad topics:
+
+1. Data Collection & Use
+2. Data Sharing
+3. User Rights & Choices
+4. Data Security & Retention
+5. Policy Scope & Changes
+
+A paragraph can have multiple topics or no topic. The breakdown is a model classification, not a determination that the policy provides adequate protections.
+
+### Suggested actions
+
+Inkwell may find links in the policy, settings pages, or a privacy email address. Depending on the evidence, it can:
+
+- Open a relevant settings or opt out page.
+- Prepare an opt out, access, or deletion email for you to review and send.
+- Show general guidance when the policy does not provide a direct contact.
+
+Review links and email drafts before acting. Inkwell does not submit web forms or send email for you.
 
 ## How it works
 
-```
-Policy text ──► Segmenter ──► Segment classifier (multi-label, per-category)
-                                      │
-                    ┌─────────────────┴─────────────────┐
-                    ▼                                    ▼
-        STAGE 1: Extraction & classification    STAGE 2: Open Q&A
-        │                                        │
-        ├─ FAQ answers: pull classified          ├─ Retrieve relevant classified
-        │  segments for common questions         │   segment(s) for the user's question
-        │  (deletion, sharing, retention, etc.)  │
-        │                                        ├─ Attribute/span extractor highlights
-        └─ Silence check: schema categories          the exact answering clause
-           with zero matching segments
-           ──► "not addressed" list
-```
+The API serves one **RoBERTa-base** model, fine tuned and recorded as `roberta-five-class-seed42`. It divides policy text into paragraphs and classifies each paragraph against the five topics listed above. The report card uses separate wording based checks to produce its eight findings and supporting sentences. The Data Map uses policy evidence and the report’s available actions to show data-sharing relationships and how taking an action changes the exposure score.
 
-| Component | Description |
-| --- | --- |
-| Segment classifier | Fine-tuned **DistilBERT** or **RoBERTa-base** encoder with a multi-label sigmoid head, trained on OPP-115 categories |
-| FAQ extraction | Maps common user questions (deletion, sharing, retention, security, etc.) to the categories that answer them, and surfaces the already-classified clauses for those categories |
-| Silence detection | Compares the fixed category schema against categories actually assigned to any segment in the policy; unmatched categories are reported as gaps |
-| Attribute/span extractor | BIO-tagging head that highlights the exact clause within a classified segment, used in both stages |
-| Open Q&A (Stage 2) | TF-IDF/cosine retrieval over classified segments, reranked by predicted question category, returning the matching clause rather than a generated answer |
-| Domain adaptation | Masked-language-model continued pretraining on C3PA and PolicyIE text, then supervised fine-tuning on their mapped labels |
+The model was trained on OPP-115, PolicyIE, and GoPPC examples mapped to the five topics. On its recorded combined test set, it achieved **0.798 macro-F1** and **0.804 micro-F1**. These are classifier scores on that evaluation data; they do not guarantee accuracy on every policy or measure legal compliance. See [API and model details](api/README.md) and [experiment documentation](Documentation/EXPERIMENTS.md).
 
-## Data and licensing
+Other SVM, DistilBERT, and ten category model runs in the repository are research artifacts. The current API serves the five topic RoBERTa model only.
 
-| Dataset | Use | License / citation |
-| --- | --- | --- |
-| **OPP-115** | Backbone for the category schema, classifier, and attribute extractor | Research, teaching, and scholarship use only (CC BY-NC-style terms). Commercial license for annotation files available separately via CMU. Source: [usableprivacy.org/data](https://usableprivacy.org/data) |
-| **C3PA** | Modern (2024-era) policy text: unsupervised adaptation for all categories, plus labels for 5 mapped categories | No stated reuse license on the repo as of this writing — needs direct confirmation with the authors before any public/commercial use. Source: [github.com/MaazBinMusa/C3PA_Dataset](https://github.com/MaazBinMusa/C3PA_Dataset) |
-| **PolicyIE** | Retention and Security intents and slot annotations; adaptation text | License needs verification in dataset repo |
-| **PolicyQA** | Open Q&A (Stage 2) | License needs verification in dataset repo |
+## Chrome extension
 
-**Citations**
+The Chrome extension lets you check a site’s privacy policy from the browser toolbar. It reads the page only after you click to check it. The extension can show a saved result, surface policy linked actions, and help with rights requests.
 
-```bibtex
-@inproceedings{opp115,
-  title     = {The Creation and Analysis of a Website Privacy Policy Corpus},
-  author    = {Shomir Wilson and Florian Schaub and Aswarth Abhilash Dara and Frederick Liu and
-               Sushain Cherivirala and Pedro Giovanni Leon and Mads Schaarup Andersen and
-               Sebastian Zimmeck and Kanthashree Mysore Sathyendra and N. Cameron Russell and
-               Thomas B. Norton and Eduard Hovy and Joel Reidenberg and Norman Sadeh},
-  booktitle = {Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics},
-  year      = {2016},
-  address   = {Berlin, Germany}
-}
+It can also:
 
-@inproceedings{c3pa,
-  title     = {C3PA: An Open Dataset of Expert-Annotated and Regulation-Aware Privacy Policies
-               to Enable Scalable Regulatory Compliance Audits},
-  author    = {Maaz Bin Musa and Steven M. Winston and Garrison Allen and Jacob Schiller and
-               Kevin Moore and Sean Quick and Johnathan Melvin and Padmini Srinivasan and
-               Mihailis E. Diamantis and Rishab Nithyanand},
-  booktitle = {Empirical Methods in Natural Language Processing (EMNLP)},
-  year      = {2024}
-}
+- Highlight optional sign up fields, preselected marketing boxes, and location controls.
+- Turn on Global Privacy Control (GPC) to send a “do not sell or share” signal, after you grant the requested permission.
+- Block location for a site if you grant the optional browser permission.
+- Track a rights request after you confirm that you sent it, with reminders around the response deadline.
+
+Request tracking is stored in the browser and is not uploaded to the Inkwell dashboard. The extension does not mark an email as sent just because it opened your email app. See [extension instructions](extension/README.md) for features, permissions, data storage, and sign in.
+
+The extension is not yet available in the Chrome Web Store. You can install the current version from the project on GitHub:
+
+1. Open the [Inkwell GitHub repository](https://github.com/Hamshika06/Inkwell) and select **Code → Download ZIP** for the branch that contains the extension.
+2. Extract the downloaded ZIP.
+3. In Chrome, open `chrome://extensions` and turn on **Developer mode**.
+4. Select **Load unpacked** and choose the extracted `extension/` folder—the folder containing `manifest.json`.
+5. Pin Inkwell from Chrome’s extensions menu, then select its icon on a site.
+
+Chrome requires the extension to be loaded unpacked this way; this is a developer-mode install rather than a Chrome Web Store installation. To get updates, download and extract the latest repository ZIP, then load the updated `extension/` folder from `chrome://extensions`.
+
+The extension uses the live server by default. To use a local server, open its account menu, choose **Settings**, and enter `http://127.0.0.1:7860` under **Advanced: Inkwell server**.
+
+## Run Inkwell locally
+
+The API also serves the web frontend, so one server runs the app and API. Use Python 3.10 and start the server from the repository root.
+
+### Requirements
+
+- Python 3.10
+- Internet access on first startup to download the model files.
+- Read access to the Hugging Face weights repository. If it is private, provide a read token through `HF_TOKEN`.
+
+Model weights are not stored in this repository. The first startup downloads approximately **500 MB** of weights into a cache outside the project. Later starts reuse the cached files. If sign in is enabled in your deployment, Firebase settings are also required; see [Deployment instructions](Documentation/DEPLOYMENT.md).
+
+### Windows
+
+From the repository root:
+
+```bat
+api\run_local.cmd
 ```
 
-**Unified label schema:** OPP-115's categories are the backbone. `configs/label_schema.json` owns the label order, and `configs/label_mapping.json` maps C3PA onto five categories. PolicyIE integration remains planned. The classifier and demo use the shared schema.
+The script creates or reuses `api\.venv`, installs the pinned dependencies, and starts the app. Open [http://localhost:7860](http://localhost:7860).
 
-**Splits:** by `policy_id`, never by segment, to prevent leakage. Multi-annotator disagreement in OPP-115 is resolved by majority vote.
+### macOS or Linux
 
-## Models
+From the repository root:
 
-- **DistilBERT** and **RoBERTa-base** — fine-tuned as the segment classifier (multi-label) and as the attribute/span extractor (BIO tagging). Both are evaluated so we can report which is the better fit for clause classification vs. span extraction, rather than assuming one wins.
-- No LLM API and no generative model at any stage — classification and extraction only.
+```sh
+python3.10 -m venv api/.venv
+api/.venv/bin/pip install -r api/requirements-encoders.txt
+api/.venv/bin/uvicorn api.app:app --port 7860
+```
 
-## Runnable milestone
+Then open [http://localhost:7860](http://localhost:7860). The app may show **Warming up** while the model downloads and loads.
 
-The TF-IDF + SVM classifier and local Stage 1 demo are implemented. See [experiment instructions](Documentation/EXPERIMENTS.md) for commands, the frozen v1 dataset contract, and modern review workflow. Encoder training code is implemented, and DistilBERT and RoBERTa-base fine-tunes on OPP-115 (3 seeds each) are recorded in `runs/`; the runs that add C3PA, and the human-reviewed modern benchmark remain pending.
+For a frontend only development server, see [web/README.md](web/README.md). For Docker, Cloud Run, Firebase Hosting, Vercel, authentication, and Firestore setup, follow [Deployment instructions](Documentation/DEPLOYMENT.md).
 
-## Evaluation
+## Data and privacy
 
-The [live web app](https://inkwell-846713605562.us-east1.run.app/) lets users pick between three models: the TF-IDF + SVM run (`svm-opp115-seed42`, the default), DistilBERT trained on OPP-115 only (`distilbert-opp115-seed42`), and RoBERTa-base trained on OPP-115 + C3PA (`roberta-c3pa-opp115-seed42`). Its "Compare models" tab runs them side by side. Every model's test configuration was frozen using validation thresholds, and each test split was evaluated once. The OPP-115-only results below are measured on the frozen v1 data. The OPP-115 + C3PA DistilBERT model is trained on the v2 data, which adds C3PA examples (weighted 0.1) to OPP-115 training. It is scored on the OPP-115 test split and is not served in the app. C3PA recall is not reported here, because false positives on C3PA are unmeasured. If the evaluated models and the shipped models ever differ, this README will say so.
+The API does not log submitted policy text or write it to disk. It analyzes the text and then discards it.
 
-| Model | Task | Metric | Result |
-| --- | --- | --- | --- |
-| TF-IDF + SVM baseline | Segment classification, OPP-115 v1 test | Macro / micro F1 | 0.7004 / 0.7459 |
-| DistilBERT, OPP-115 only | Segment classification, OPP-115 v1 test (seed 42, evaluated once) | Macro / micro F1 | 0.7033 / 0.7694 |
-| DistilBERT, OPP-115 only | Segment classification, OPP-115 v1 validation (mean ± std, 3 seeds) | Macro / micro F1 | 0.835 ± 0.012 / 0.814 ± 0.005 |
-| DistilBERT, OPP-115 + C3PA | Segment classification, OPP-115 v2 test (seed 42, evaluated once) | Macro / micro F1 | 0.6942 / 0.7575 |
-| DistilBERT, OPP-115 + C3PA | Segment classification, OPP-115 v2 validation (seed 42) | Macro / micro F1 | 0.8113 / 0.8022 |
-| RoBERTa-base, OPP-115 only | Segment classification, OPP-115 v1 test (seed 42, evaluated once) | Macro / micro F1 | 0.7404 / 0.8005 |
-| RoBERTa-base, OPP-115 only | Segment classification, OPP-115 v1 validation (mean ± std, 3 seeds) | Macro / micro F1 | 0.862 ± 0.003 / 0.840 ± 0.005 |
-| Best encoder, domain-adapted | Segment classification | Per-category, macro / micro F1 | TBD |
-| Span extractor | Attribute extraction | Span-level F1 (seqeval) | TBD |
-| Silence detection | Gap flagging | Precision/recall on held-out policies with known gaps | TBD |
-| FAQ extraction | Answer correctness | Tester-judged correctness on common questions | TBD |
-| Open Q&A (Stage 2) | Retrieval + span accuracy | Correct segment retrieved / correct span returned | TBD |
+For signed in users, the dashboard can save the company name, report and quoted evidence, choice, completed steps, earlier results, and a SHA-256 fingerprint of the policy text. It does **not** save the full policy text. Guest checks are not saved to the dashboard.
 
-DistilBERT and the SVM are about even on OPP-115 (test macro-F1 0.7033 vs 0.7004; validation 0.835 vs 0.832), a gap smaller than the seed-to-seed spread, so neither is declared better yet. Per-category scores and the seed-by-seed results are in [`Documentation/EXPERIMENTS.md`](Documentation/EXPERIMENTS.md).
+The extension saves up to 30 site reports, including supporting excerpts and a text fingerprint, in the browser. Request tracking is also kept in the browser. Signing out clears the extension’s saved reports, tokens, and request notifications. See [extension privacy and permissions](extension/README.md#permissions-and-why).
 
-**Core empirical comparison:** OPP-115-only vs. domain-adapted, each evaluated on old (OPP-115) and modern (held-out C3PA/PolicyIE) text, and DistilBERT vs. RoBERTa-base head-to-head on the same splits.
+## Limitations
 
-Error analysis and negative results will be documented in `docs/error_analysis.md` and in the weekly reports.
+- Results depend on the text provided, the model’s topic classifications, and wording based checks. Missed clauses, unusual phrasing, exceptions, and ambiguous statements can affect findings.
+- **Not mentioned** means no matching wording was found; it is not proof that a topic is absent.
+- The Data Map’s exposure score reflects the actions selected in the report. It is not a calibrated measure of harm or a complete privacy rating.
+- The analysis is not legal advice or a legal compliance assessment.
+- Policy fetching supports public HTTP and HTTPS pages. Some sites block automated access; when that happens, paste the policy text instead.
 
-## Known limitations
+## Repository guide
 
-- **Do Not Track** and **International/Specific Audiences** have OPP-115 annotations but no mapped C3PA annotations. We either hand-label a small batch of modern policies or report this as an explicit gap.
-- Silence detection can only flag categories missing from *our* schema and training data — it cannot detect legal non-compliance, and should not be presented as a compliance check.
-- OPP-115 policies are older; performance on modern policies is measured, not assumed.
-- FAQ extraction depends on clean classification into the relevant categories (e.g., Access/Edit/Deletion, Retention); ambiguous or boilerplate clauses may still need human judgment.
-- Stage 2 Q&A is retrieval-based, so a question worded very differently from the policy's language may fail to retrieve the right segment even when the policy addresses it.
+- `api/` — API server, model loading, and API documentation
+- `web/` — static website and app
+- `extension/` — Chrome extension
+- `inkwell/` — classification, report card, and analysis logic
+- `configs/` — topic schemas and dataset label mappings
+- `runs/` — model metadata, thresholds, and evaluation results
+- `Documentation/` — deployment, experiments, and scoring research notes
 
-## Ethics, privacy, and risk
+## Team and course
 
-- **Data:** only datasets we are licensed to use; sources and citations documented above. C3PA's reuse terms need confirmation before anything beyond coursework use.
-- **Personal data:** user-session artifacts are anonymized before being committed.
-- **When the model is wrong:** Inkwell always shows the source clause and category so users can check it, and reports "not addressed" rather than inventing an answer. It is not legal advice.
-
-## Cost to serve
-
-No external API is used, so cost per request is local compute only.
-
-## Team
-
-**Token Economy**
-
-| Name | Hat |
-| --- | --- |
-| Aniruddhan Narasimhan | Product |
-| Hamshika Radhakrishnan | Engineering |
-| Swetha Rathinavelu Saravanakumar | Data and Evaluation |
-| Sreya Nagulapati | Users and Research |
-| Gowtham Senthil | Operations |
-
-Everyone writes code; each hat is accountable for keeping that part of the company healthy.
-
-## Course context
-
-Project for DATA/MSML 641 (Natural Language Processing), University of Maryland, Fall 2026. Company and product are fictional for course purposes.
-
----
-
+Inkwell is a Token Economy project for DATA/MSML 641: Natural Language Processing at the University of Maryland, Fall 2026.
