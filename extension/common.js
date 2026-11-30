@@ -44,15 +44,34 @@ export const TEMPLATES = {
     body: `Hello ${c} privacy team,\n\nPlease send me a copy of the personal information you hold about me, including where you got it, what you use it for, and which companies you have shared or sold it to.\n\nName: ${name}\nEmail address I use with you: ${email}\n\nLet me know if you need anything else to verify my identity.\n\n${LAW}\n\nThank you,\n${name}` }) },
   reminder: { title: "Reminder", make: (c, name, email, original) => ({
     subject: `Follow-up: ${original.subject}`,
-    body: `Hello ${c} privacy team,\n\nOn ${new Date(original.sentAt).toLocaleDateString()} I sent you a request (“${original.subject}”). I haven't had a reply, and the time the law allows for one has passed.\n\nPlease respond as soon as possible.\n\nName: ${name}\nEmail address I use with you: ${email}\n\nThank you,\n${name}` }) },
+    body: `Hello ${c} privacy team,\n\nOn ${new Date(original.sentAt).toLocaleDateString()} I sent you a request (“${original.subject}”). I haven't had a reply. Please confirm the status of my request and when I can expect a response.\n\nPlease respond as soon as possible.\n\nName: ${name}\nEmail address I use with you: ${email}\n\nThank you,\n${name}` }) },
 };
 
 export const mailto = (to, { subject, body }) =>
   `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
+async function requestKey() {
+  const { auth } = await chrome.storage.local.get("auth");
+  return auth && !auth.open ? `requests:${auth.uid || auth.email}` : "requests:guest";
+}
 export async function listRequests() {
-  return (await chrome.storage.local.get({ requests: [] })).requests;
+  const key = await requestKey();
+  const stored = await chrome.storage.local.get([key, "requests"]);
+  if (stored[key]) return stored[key];
+  const { auth } = await chrome.storage.local.get("auth");
+  if (auth?.email) {
+    const legacyKey = `requests:${auth.email}`;
+    const legacy = (await chrome.storage.local.get(legacyKey))[legacyKey];
+    if (legacy) { await chrome.storage.local.set({ [key]: legacy }); await chrome.storage.local.remove(legacyKey === key ? [] : legacyKey); return legacy; }
+  }
+  // Only an existing legacy sign-in may claim the old unscoped list.
+  if (auth && !auth.open && !auth.uid && stored.requests?.length) {
+    await chrome.storage.local.set({ [key]: stored.requests });
+    await chrome.storage.local.remove("requests");
+    return stored.requests;
+  }
+  return [];
 }
 export async function saveRequests(requests) {
-  await chrome.storage.local.set({ requests });
+  await chrome.storage.local.set({ [await requestKey()]: requests });
 }
