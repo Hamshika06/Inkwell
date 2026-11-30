@@ -287,3 +287,66 @@ test('scanner preserves Rocket Money hash routes and strips ordinary section anc
   assert.ok(scan.policy.some((p)=>p.url==='https://example.com/privacy'));
   assert.ok(scan.policy.some((p)=>p.url==='https://example.com/#!/privacy'));
 });
+
+test('scanner finds a Privacy footer in open web components and accessible frames', async () => {
+  const policy = 'https://www.bestbuy.com/site/help-topics/privacy-policy/pcmcat204400050062.c?id=pcmcat204400050062';
+  const anchor = (text,href)=>({textContent:text,href,getAttribute:()=>null});
+  const shadow = {querySelectorAll:(s)=>s==='a[href]' ? [
+    anchor('State Privacy Rights','https://www.bestbuy.com/privacy/state-rights'),
+    anchor('Health Data Privacy','https://www.bestbuy.com/privacy/health'),
+    anchor('Privacy',policy),
+  ] : []};
+  const frame = {querySelectorAll:(s)=>s==='a[href]' ? [anchor('Privacy Notice','https://www.bestbuy.com/other-notice')] : []};
+  const blockedFrame = {tagName:'IFRAME',get contentDocument(){throw new Error('Cross-origin');}};
+  const document = {title:'Best Buy',querySelectorAll:(s)=>s==='*' ? [
+    {shadowRoot:shadow},{tagName:'IFRAME',contentDocument:frame},blockedFrame,
+  ] : []};
+  const ctx = vm.createContext({URL,document,window:{location:{href:'https://www.bestbuy.com/product/headphones',origin:'https://www.bestbuy.com'}},
+    navigator:{permissions:{query:async()=>({state:'prompt'})}},
+  });
+  const mod = new vm.SourceTextModule(await fs.readFile(new URL('../extension/scan.js',import.meta.url),'utf8'),{context:ctx});
+  await mod.link(()=>{});await mod.evaluate();
+  const scan = await mod.namespace.scanPage();
+  assert.ok(scan.policy.some((p)=>p.url===policy));
+  assert.ok(scan.policy.some((p)=>p.url==='https://www.bestbuy.com/other-notice'));
+  assert.ok(!scan.policy.some((p)=>/state-rights|health/.test(p.url)));
+});
+
+test('scanner prefers the main Privacy label and keeps the strongest duplicate label', async()=>{
+  const url = 'https://www.bestbuy.com/privacy';
+  const anchors = [
+    {textContent:'State Privacy Rights',href:'https://www.bestbuy.com/state-privacy'},
+    {textContent:'Health Data Privacy',href:'https://www.bestbuy.com/health-privacy'},
+    {textContent:'Privacy',href:url},
+    {textContent:'Privacy Policy',href:url},
+  ].map((a)=>({...a,getAttribute:()=>null}));
+  const ctx = vm.createContext({URL,document:{title:'Best Buy',querySelectorAll:(s)=>s==='a[href]'?anchors:[]},
+    window:{location:{href:'https://www.bestbuy.com/',origin:'https://www.bestbuy.com'}},navigator:{permissions:{query:async()=>({state:'prompt'})}}});
+  const mod = new vm.SourceTextModule(await fs.readFile(new URL('../extension/scan.js',import.meta.url),'utf8'),{context:ctx});
+  await mod.link(()=>{});await mod.evaluate();
+  const scan = await mod.namespace.scanPage();
+  assert.equal(scan.policy[0].url,url);
+  assert.equal(scan.policy[0].text,'Privacy Policy');
+  assert.equal(scan.policy.filter((p)=>p.url===url).length,1);
+});
+
+test('scanner loads a scroll-triggered footer once and restores the original position', async()=>{
+  let footerLoaded = false;
+  const scrolls = [];
+  const policy = {textContent:'Privacy',href:'https://www.bestbuy.com/privacy',getAttribute:()=>null};
+  const page = {scrollX:0,scrollY:180,innerHeight:800,location:{href:'https://www.bestbuy.com/product/headphones',origin:'https://www.bestbuy.com'},
+    scrollTo:(position)=>{scrolls.push(position);if(position.top===5000)footerLoaded=true;}};
+  const document = {title:'Best Buy',documentElement:{scrollHeight:5000,style:{scrollBehavior:'smooth'}},body:{scrollHeight:5000},
+    querySelectorAll:(s)=>s==='a[href]' && footerLoaded ? [policy] : []};
+  const ctx = vm.createContext({URL,document,window:page,setTimeout:(fn)=>queueMicrotask(fn),navigator:{permissions:{query:async()=>({state:'prompt'})}}});
+  const mod = new vm.SourceTextModule(await fs.readFile(new URL('../extension/scan.js',import.meta.url),'utf8'),{context:ctx});
+  await mod.link(()=>{});await mod.evaluate();
+  const scan = await mod.namespace.scanPage();
+  assert.equal(scan.policy[0].url,policy.href);
+  assert.equal(scrolls.length,2);
+  assert.equal(scrolls[1].top,180);
+  assert.equal(document.documentElement.style.scrollBehavior,'smooth');
+  // With the footer already loaded, the next scan never scrolls.
+  await mod.namespace.scanPage();
+  assert.equal(scrolls.length,2);
+});

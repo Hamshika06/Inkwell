@@ -106,7 +106,7 @@ function readThisPage() {
 /* ---------- Start ---------- */
 
 async function init() {
-  S.result = null; S.right = null; S.scan = null; S.page = null;
+  S.result = null; S.right = null; S.scan = null; S.scanError = false; S.page = null;
   S.settings = await getSettings();
   S.api = apiBase(S.settings);
   // popup.html?tab=<id> opens the popup as a page about another tab (used by the automated test).
@@ -137,7 +137,7 @@ async function init() {
     return show(el("div", { class: "pad" }, el("p", { class: "lead" }, "Open a website first"),
       el("p", {}, "Go to a site you're about to sign up for, then click the Inkwell icon again.")));
   }
-  try { S.scan = await runInPage(scanPage); } catch { S.scan = null; }  // Some pages (like the Chrome Web Store) can't be read.
+  try { S.scan = await runInPage(scanPage); } catch { S.scan = null; S.scanError = true; }  // Some pages (like the Chrome Web Store) can't be read.
   try { S.page = await runInPage(readThisPage); } catch { S.page = null; }
   if (cached) return;
   homeView();
@@ -189,8 +189,15 @@ function homeView() {
       el("details", { class: "fold" }, el("summary", {}, "Wrong page? Paste the right link"), manual));
     nodes.at(-3).className = "found-link";
   } else {
-    nodes.push(el("p", { class: "tight" }, el("strong", {}, "No privacy policy link on this page.")),
-      el("p", { class: "fine" }, "It's usually at the bottom of the site. Paste its link here:"), manual);
+    nodes.push(el("p", { class: "tight" }, el("strong", {}, S.scanError ? "Couldn't inspect this page’s links." : "No privacy policy link found in the content we could inspect.")),
+      el("p", { class: "fine" }, "If the footer loaded later, scan again. You can also paste the policy link:"),
+      el("button", { class: "btn ghost", onclick: async (event) => {
+        event.currentTarget.disabled = true;
+        event.currentTarget.textContent = "Looking for the policy…";
+        try { S.scan = await runInPage(scanPage); S.scanError = false; }
+        catch { S.scan = null; S.scanError = true; }
+        homeView();
+      } }, "Scan again"), manual);
   }
   nodes.push(el("p", { class: "status", id: "status", role: "status" }));
   show(el("div", { class: "pad" }, ...nodes));

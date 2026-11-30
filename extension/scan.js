@@ -6,26 +6,69 @@ export async function scanPage() {
   const clean = (s) => (s || "").replace(/\s+/g, " ").trim();
 
   // The privacy policy link.
-  const seen = new Set();
-  const links = [];
-  for (const a of document.querySelectorAll("a[href]")) {
-    // Hash routes select a page in apps such as Rocket Account. Only ordinary
-    // section anchors may be removed; stripping #/privacy-policy opens the homepage.
-    const rawHref = typeof a.href === "string" ? a.href : a.getAttribute("href");
-    let href;
-    try {
-      const url = new URL(rawHref, window.location.href);
-      if (!/^#!?\//.test(url.hash)) url.hash = "";
-      href = url.href;
-    } catch { continue; }
-    if (!/^https?:/i.test(href) || seen.has(href)) continue;
-    const text = clean(a.textContent || a.getAttribute("aria-label") || a.title);
-    let score = /privacy\s*(policy|notice|statement)|datenschutz|politique de confidentialit|pol[ií]tica de privacidad/i.test(text) ? 3
-      : /\bprivacy\b/i.test(text) ? 2 : /privacy/i.test(href) ? 1 : 0;
-    if (/cookie|choices|settings|do not sell|preferences/i.test(text)) score -= 1.5;
-    if (score > 0) { seen.add(href); links.push({ url: href, text: text.slice(0, 80), score }); }
+  const findPolicyLinks = () => {
+    const candidates = new Map();
+    // querySelectorAll on document does not enter web components or iframe documents.
+    // Inspect accessible roots once; cross-origin frames and closed shadow roots stay inaccessible.
+    const roots = [document], visited = new Set(), anchors = [];
+    while (roots.length) {
+      const root = roots.shift();
+      if (!root || visited.has(root)) continue;
+      visited.add(root);
+      anchors.push(...root.querySelectorAll("a[href]"));
+      for (const node of root.querySelectorAll("*")) {
+        if (node.shadowRoot) roots.push(node.shadowRoot);
+        if (node.tagName === "IFRAME") {
+          try { if (node.contentDocument) roots.push(node.contentDocument); } catch { /* Cross-origin frame. */ }
+        }
+      }
+    }
+    for (const a of anchors) {
+      // Hash routes select a page in apps such as Rocket Account. Only ordinary
+      // section anchors may be removed; stripping #/privacy-policy opens the homepage.
+      const rawHref = typeof a.href === "string" ? a.href : a.getAttribute("href");
+      let href;
+      try {
+        const url = new URL(rawHref, a.ownerDocument?.baseURI || window.location.href);
+        if (!/^#!?\//.test(url.hash)) url.hash = "";
+        href = url.href;
+      } catch { continue; }
+      if (!/^https?:/i.test(href)) continue;
+      const text = clean(a.textContent) || clean(a.getAttribute("aria-label")) || clean(a.title);
+      let score = /^(?:(?:our|global|online)\s+)?privacy\s+(?:policy|notice|statement)$/i.test(text) ? 5
+        : /^privacy$/i.test(text) ? 4
+        : /privacy\s*(policy|notice|statement)|datenschutz|politique de confidentialit|pol[ií]tica de privacidad/i.test(text) ? 3
+        : /\bprivacy\b/i.test(text) ? 2 : /privacy/i.test(href) ? 1 : 0;
+      if (/cookie|choices|settings|do not sell|preferences/i.test(text)) score -= 1.5;
+      if (/state privacy rights|health data privacy|children|employee|applicant/i.test(text)) score -= 2;
+      if (score > 0 && (!candidates.has(href) || candidates.get(href).score < score)) {
+        candidates.set(href, { url: href, text: text.slice(0, 80), score });
+      }
+    }
+    return [...candidates.values()].sort((a, b) => b.score - a.score);
+  };
+  let links = findPolicyLinks();
+  // Some retailers render the footer only when it approaches the viewport.
+  // Make at most two on-demand checks, then return the person to their original position.
+  if (!links.length && typeof window.scrollTo === "function") {
+    const x = window.scrollX, y = window.scrollY;
+    const height = () => Math.max(document.documentElement?.scrollHeight || 0, document.body?.scrollHeight || 0);
+    if (height() > window.innerHeight) {
+      const style = document.documentElement.style;
+      const previousBehavior = style.scrollBehavior;
+      try {
+        style.scrollBehavior = "auto";
+        for (let attempt = 0; attempt < 2 && !links.length; attempt++) {
+          window.scrollTo({ top: height(), left: x, behavior: "instant" });
+          await new Promise((resolve) => setTimeout(resolve, 750));
+          links = findPolicyLinks();
+        }
+      } finally {
+        window.scrollTo({ top: y, left: x, behavior: "instant" });
+        style.scrollBehavior = previousBehavior;
+      }
+    }
   }
-  links.sort((a, b) => b.score - a.score);
 
   // Sign-up quick wins: only on a page with a password field and sign-up wording.
   const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
