@@ -39,7 +39,7 @@ async function harness(seed = {}) {
     alarms: { onAlarm: event() }, notifications: { onClicked: event(), create: async (id, data) => notifications.push({id, ...data}), getAll: async () => ({}), clear: async () => {} },
     action: { setBadgeText: async (b) => badges.push(b), setBadgeBackgroundColor: async () => {} },
   };
-  const context = vm.createContext({ chrome, console, URL, URLSearchParams, TextEncoder, AbortSignal, crypto: webcrypto, Node: Element,
+  const context = vm.createContext({ chrome, console, URL, URLSearchParams, TextEncoder, AbortSignal, AbortController, crypto: webcrypto, Node: Element,
     document: { createElement: (tag) => new Element(tag), getElementById: (id) => id === 'view' ? root : id === 'list' ? list : header, querySelectorAll: () => [] },
     location: { search: '' }, window: { close() {} }, navigator: { clipboard: { writeText: async () => {} } },
     fetch: async () => ({ ok: true, json: async () => ({ enabled: false }) }),
@@ -48,7 +48,7 @@ async function harness(seed = {}) {
   async function load(name) {
     if (modules.has(name)) return modules.get(name);
     let source = await fs.readFile(new URL(`../extension/${name}`, import.meta.url), 'utf8');
-    if (name === 'popup.js') source += '\nglobalThis.__test = { cardView, rightsView, trackRequest, listRequests };';
+    if (name === 'popup.js') source += '\nglobalThis.__test = { cardView, rightsView, trackRequest, listRequests, S, openDetails, summaryView, api, showResult };';
     if (name === 'background.js') source += '\nglobalThis.__test = { syncAuth, connected, signOut, checkRequests, restoreBadge };';
     const mod = new vm.SourceTextModule(source, { context, identifier: name });
     modules.set(name, mod);
@@ -88,7 +88,7 @@ test('calendar-month targets clamp at month ends; US target is 45 days', async (
 });
 
 test('saved site opens summary, rights show route and exact paragraph, requests need confirmation and deduplicate', async () => {
-  const h = await harness({ 'result:https://pigeonpost.example': result });
+  const h = await harness({ auth:{uid:'sample',name:'Alex'}, 'result:https://pigeonpost.example': result });
   await h.evaluate('popup.js');
   assert.match(h.root.textContent, /1 risky practice/);
   assert.match(h.root.textContent, /See all 4 answers/);
@@ -109,7 +109,7 @@ test('saved site opens summary, rights show route and exact paragraph, requests 
 
 test('missing email offers policy contact section, never a fabricated email', async () => {
   const noEmail = structuredClone(result); noEmail.report.steps = []; noEmail.fixes = [];
-  const h = await harness({ 'result:https://pigeonpost.example': noEmail }); await h.evaluate('popup.js'); await h.run('rightsView("delete")');
+  const h = await harness({ auth:{uid:'sample'}, 'result:https://pigeonpost.example': noEmail }); await h.evaluate('popup.js'); await h.run('rightsView("delete")');
   assert.match(h.root.textContent, /no request email address/);
   assert.doesNotMatch(h.root.textContent, /Open in email/);
 });
@@ -123,7 +123,7 @@ test('requests are isolated by account and guest mode', async () => {
 });
 
 test('overdue requests have reminder drafts and next steps; forms never become mailto recipients', async () => {
-  const h = await harness({ 'requests:guest': [{ id:'r1', company:'Pigeonpost', title:'Delete my data', to:'Website form', subject:'Delete', remindedAt:Date.now(), sentAt:Date.now()-50*86400000, dueAt:Date.now()-5*86400000, status:'waiting', policy:result.url }] });
+  const h = await harness({ auth:{uid:'sample'}, 'requests:sample': [{ id:'r1', company:'Pigeonpost', title:'Delete my data', to:'Website form', subject:'Delete', remindedAt:Date.now(), sentAt:Date.now()-50*86400000, dueAt:Date.now()-5*86400000, status:'waiting', policy:result.url }] });
   await h.evaluate('requests.js');
   assert.match(h.list.textContent, /Overdue/);
   assert.match(h.list.textContent, /Ready-written reminder/);
@@ -145,7 +145,7 @@ test('auth bridge rejects foreign origins and accepts same-origin sign-in', asyn
 
 
 test('toolbar badge restores saved concern counts without reading a page', async () => {
-  const h = await harness({ 'result:https://pigeonpost.example': result }); await h.evaluate('background.js');
+  const h = await harness({ auth:{uid:'sample',name:'Alex'}, 'result:https://pigeonpost.example': result }); await h.evaluate('background.js');
   await h.run('restoreBadge(1, "https://pigeonpost.example/signup")');
   assert.equal(h.badges.at(-1).text, '1');
   await h.run('restoreBadge(1, "https://other.example/")');
@@ -176,7 +176,7 @@ test('main policy card shows the dynamic three-out-of-eight bar, deletion steps 
     { id:'changes', title:'Changes', tone:'good' },
     { id:'access', title:'Get a copy', tone:'good', evidence:[{text:'You can request a copy of your data.'}] },
   ];
-  const h = await harness({ 'result:https://pigeonpost.example': report });
+  const h = await harness({ auth:{uid:'sample'}, 'result:https://pigeonpost.example': report });
   await h.evaluate('popup.js'); h.run('cardView()');
   assert.match(h.root.textContent, /3 out of 8 risky practices/);
   const all = (node) => [node, ...node.children.filter((c) => c instanceof Element).flatMap(all)];
@@ -349,4 +349,41 @@ test('scanner loads a scroll-triggered footer once and restores the original pos
   // With the footer already loaded, the next scan never scrolls.
   await mod.namespace.scanPage();
   assert.equal(scrolls.length,2);
+});
+
+test('signed-out visitors see a summary and sign-up prompt, never action steps or quick wins', async()=>{
+  const h = await harness({'result:https://pigeonpost.example':result});
+  await h.evaluate('popup.js');
+  h.run('S.config={enabled:true,guest:false};S.scan={signup:true,tips:[{kind:"email"}],location:"granted"};summaryView()');
+  assert.match(h.root.textContent,/1 risky practice/);
+  assert.match(h.root.textContent,/Sign up free to see the next steps/);
+  assert.doesNotMatch(h.root.textContent,/See all 4 answers|Use a hidden email|Delete my data →/);
+  h.run('cardView()');
+  assert.match(h.root.textContent,/Create a free account or sign in/);
+  await h.run('rightsView("delete")');
+  assert.doesNotMatch(h.root.textContent,/Quickest:|privacy@pigeonpost/);
+  await h.run('trackRequest("delete","privacy@example.com","Delete",document.createElement("div"))');
+  assert.equal((await h.run('listRequests()')).length,0);
+});
+
+test('anonymous summary requests omit authorization and cache no detailed rights data', async()=>{
+  const h = await harness();await h.evaluate('popup.js');
+  h.run('S.config={enabled:true,guest:false};globalThis.calls=[];globalThis.fetch=async(url,options)=>{calls.push({url,options});return {ok:true,status:200,json:async()=>({summary:{checks:[{id:"sharing",title:"Shares data",tone:"bad"}]}})}}');
+  await h.run('api("/summary",{text:"We share your data."})');
+  assert.equal(h.run('calls[0].options.headers.Authorization'),undefined);
+  await h.run('showResult({text:"You can request a copy of your personal data.",url:"https://pigeonpost.example/privacy",fixes:[{kind:"delete",url:"https://pigeonpost.example/delete"}]},{checks:[{id:"sharing",title:"Shares data",tone:"bad"}]},true)');
+  const cached = h.store['result:https://pigeonpost.example'];
+  assert.equal(cached.summaryOnly,true);
+  assert.equal(cached.fixes.length,0);
+  assert.equal(cached.flows,null);
+  assert.equal(cached.report.checks.length,1);
+});
+
+test('signing in upgrades a cached guest summary before opening the detailed answers', async()=>{
+  const summary={...result,summaryOnly:true,report:{checks:[{id:'sharing',title:'Shares data',tone:'bad'}]},fixes:[]};
+  const h=await harness({auth:{uid:'signed-in'},'result:https://pigeonpost.example':summary});await h.evaluate('popup.js');
+  h.run('S.config={enabled:false};globalThis.fetch=async(url)=>({ok:true,status:200,json:async()=>url.endsWith("/fetch-policy") ? ({status:"ok",text:"You can delete your personal data.",url:"https://pigeonpost.example/privacy",fixes:[]}) : ({report:{checks:[{id:"delete",title:"Lets you delete your data",tone:"good",evidence:[{text:"You can delete your personal data."}]}],steps:[]}})})');
+  await h.run('openDetails()');
+  assert.match(h.root.textContent,/Delete my data →/);
+  assert.equal(h.store['result:https://pigeonpost.example'].summaryOnly,false);
 });

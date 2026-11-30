@@ -278,6 +278,18 @@ async def read_policy_body(request, limit, too_big):
     return payload, text
 
 
+@app.post("/summary")
+async def policy_summary(request: Request):
+    """Public policy overview. Evidence, contact addresses and action steps require /report."""
+    await run_in_threadpool(verify_user, request, True)
+    if not allow_fetch(f"summary:{client_address(request)}"):
+        raise HTTPException(429, "You've checked a lot of policies this hour. Try again later.")
+    _, text = await read_policy_body(request, GUEST_MAX_BYTES, "Summary checks take policies up to 300 KB")
+    report = await run_in_threadpool(lambda: build_report(segment(text)))
+    checks = [{"id": c["id"], "title": c["title"], "tone": c["tone"]} for c in report["checks"]]
+    return {"summary": {"checks": checks}}
+
+
 @app.post("/report")
 async def report_card(request: Request):
     """The report card alone, for accounts: wording rules only, so it doesn't wait for the model. Used by Compare."""
@@ -296,7 +308,7 @@ async def report_card(request: Request):
 async def fetch_policy(request: Request):
     """Read a policy from a link. Returns its text, or {"status": "confirm"} when the link was a website and we found
     what looks like its policy. The text then goes through /analyze as usual. Nothing fetched is logged or stored."""
-    claims = await run_in_threadpool(verify_user, request, GUEST_PER_HOUR > 0)
+    claims = await run_in_threadpool(verify_user, request, True)
     guest = AUTH_ENABLED and claims is None
     if not allow_fetch(claims["sub"] if claims else client_address(request)):
         raise HTTPException(429, "You've read a lot of links this hour. Try again later, or paste the policy text.")

@@ -5,11 +5,11 @@ It reads the policy only when you press **Check policy**. On sites you have alre
 
 ## What it does
 
-1. **Click the Inkwell icon** on any site. Sign in with Inkwell, or continue without an account when the server allows guests. Signing in or out on the website updates the extension through the same-origin bridge. The account menu opens Settings and My requests, and signs out of both places.
+1. **Click the Inkwell icon** on any site. Check a policy and see its summary without an account. Create an account or sign in to unlock the detailed answers and privacy action steps. Signing in or out on the website updates the extension through the same-origin bridge. The account menu opens Settings and My requests, and signs out of both places.
 2. **Quick wins on sign-up pages.** It outlines the email field (use a hidden email), optional fields (leave them empty)
    and pre-ticked marketing boxes (untick them). If the site already has your location, **Block location** turns that off.
-3. **Check policy.** The policy link found on the page is read by the Inkwell server (`/fetch-policy`, then `/report`).
-4. **Summary first.** A saved result opens immediately, with a colour strip, concern count, check date, and a button to see every answer. Rechecking compares a SHA-256 fingerprint of the policy text; merely reopening a result does not check whether the live policy changed.
+3. **Check policy.** The policy link found on the page is read by the Inkwell server (`/fetch-policy`, then public `/summary` for signed-out visitors or authenticated `/report` for accounts).
+4. **Summary first.** A saved result opens immediately, with a colour strip, concern count, and check date. Signed-out visitors see sign-up/sign-in buttons; account holders can open every answer. Quick wins, deletion/opt-out guides, GPC controls, email drafts and request tracking require an account. Rechecking compares a SHA-256 fingerprint of the policy text; merely reopening a result does not check whether the live policy changed.
 
    **The card.** Each answer is red (worth knowing), yellow (not clearly answered) or green (in your favour). The colours
    describe answers, not the company, and there's no overall score. Each red line says how long it takes to limit:
@@ -34,7 +34,7 @@ It reads the policy only when you press **Check policy**. On sites you have alre
 3. It talks to the live server by default. To use a local server instead, open the popup’s account menu → Settings, then
    **Advanced: Inkwell server**, and enter `http://127.0.0.1:7860`.
 
-Shared sign-in requires deploying the matching website changes in `web/auth.js`, `web/account.js`, `web/app.js`, `web/login.js`, and `web/connect.js`. The website publishes Firebase session changes and waits for a sign-out acknowledgment before redirecting. The extension only receives those messages; it does not poll or read the website’s saved Firebase session. The live server needs this version deployed (it adds `connect.html`, `app.html?url=` and the `fixes` list in
+Guest summaries require deploying the updated `api/app.py` with its public `/summary` endpoint (300 KB text limit and a per-address hourly allowance). Detailed `/report` responses remain authenticated when Firebase is configured. Shared sign-in requires deploying the matching website changes in `web/auth.js`, `web/account.js`, `web/app.js`, `web/login.js`, and `web/connect.js`. The website publishes Firebase session changes and waits for a sign-out acknowledgment before redirecting. The extension only receives those messages; it does not poll or read the website’s saved Firebase session. The live server needs this version deployed (it adds `connect.html`, `app.html?url=` and the `fixes` list in
 `/fetch-policy`).
 
 ## Permissions, and why
