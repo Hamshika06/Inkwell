@@ -1,3 +1,4 @@
+import { syncExtensionSignOut } from "./auth.js";
 // Inkwell product page. Talks to the API in config.js; renders API data only as text (never as HTML).
 import { isLeaving, renderAccountMenu } from "./account.js";
 import { API, authHeaders, currentUser, isVerified, startAuth, toggleTheme } from "./auth.js";
@@ -729,7 +730,7 @@ async function connect() {
   if (arriving && asLink(arriving)) showArrival(asLink(arriving));
   $("guest-banner").hidden = !state.guest;
   updateCounts();  // Free checks have a lower size limit.
-  if (state.ctx.enabled && user) state.ctx.fb.onAuthStateChanged(state.ctx.auth, (u) => { if (!u && !isLeaving()) location.replace("/"); });
+  if (state.ctx.enabled && user) state.ctx.fb.onAuthStateChanged(state.ctx.auth, async (u) => { if (!u && !isLeaving()) { await syncExtensionSignOut(); location.replace("/"); } });
   document.body.dataset.auth = "ready";
   initTour({ signedIn: !state.guest });
   checkApi();
