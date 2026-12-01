@@ -156,3 +156,26 @@ a.mm-feature:hover { text-decoration: none; filter: brightness(1.02); }
 .dmp-demo .dmap-body { grid-template-columns: minmax(0, 2.2fr) minmax(240px, 1fr); }
 .dmp-grid .key { display: block; }
 @media (max-width: 760px) { .dmp-demo .dmap-body { grid-template-columns: 1fr; } }
+
+/* ---------- Get Inkwell: the "Check with Inkwell" bookmark ---------- */
+.getp { padding-top: 56px; padding-bottom: 80px; max-width: 980px; }
+.getp-hero h1 { margin: 14px 0 12px; font: 600 clamp(32px, 4.4vw, 50px)/1.08 var(--font-display); letter-spacing: -.02em; }
+.getp-drag { display: flex; align-items: center; gap: 24px; margin: 28px 0 18px; padding: 22px 24px; border: 2px dashed var(--border-strong); }
+.getp-drag h2 { margin: 0 0 4px; font: 600 19px var(--font-ui); }
+.getp-drag .fine { margin: 2px 0 0; color: var(--text-3); font-size: 13.5px; }
+.getp-bookmarklet, .getp-bookmarklet:hover { text-decoration: none; }
+.getp-bookmarklet { flex: none; display: inline-flex; align-items: center; gap: 10px; height: 50px; padding: 0 20px; font-size: 16px; cursor: grab; }
+.getp-bookmarklet img { width: 22px; height: 22px; border-radius: 6px; box-shadow: 0 0 0 1.5px currentColor; }
+.getp kbd { display: inline-block; padding: 0 6px; border: 1px solid var(--border-strong); border-radius: 5px; font: 600 12px var(--font-ui); background: var(--surface); }
+.getp-steps { list-style: none; margin: 0 0 36px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.getp-steps .card { padding: 18px; }
+.getp-steps h3 { margin: 10px 0 4px; font: 600 16px var(--font-ui); }
+.getp-steps p { margin: 0; color: var(--text-2); font-size: 14px; }
+.getp-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: var(--on-brand); font-weight: 700; font-size: 13px; }
+.getp-faq h2 { font: 600 24px var(--font-display); margin: 0 0 10px; }
+.getp-faq details { border-top: 1px solid var(--border); padding: 12px 0; }
+.getp-faq summary { font-weight: 600; cursor: var(--cur-ptr, pointer); }
+.getp-faq p { margin: 8px 0 0; color: var(--text-2); }
+@media (max-width: 760px) { .getp-drag { flex-direction: column; align-items: flex-start; } .getp-steps { grid-template-columns: 1fr; } }
+
+.mm-feature .bm-wrap { margin: 2px 0 10px; }

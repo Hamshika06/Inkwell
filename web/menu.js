@@ -2,6 +2,7 @@
 // Each item says in one line what it does. "Rate Inkwell" opens the review pop-up on the page you're on.
 import { currentUser, startAuth } from "./auth.js";
 import { openReviewModal, openReviews, reviewCard, writeLink } from "./reviews.js";
+import { bookmarkButton } from "./bookmarklet.js";
 import { el } from "./shared.js";
 
 const onHome = () => location.pathname === "/" || location.pathname.endsWith("/index.html");
@@ -26,15 +27,17 @@ function featuresPanel() {
     el("div", {}, el("h5", {}, "Check"),
       item("✎", "Check a policy", "Paste a link or text. See what it allows, with the exact sentences.", "app.html", { pill: ["free", "Free"] }),
       item("▦", "Privacy report card", "8 key questions, what you can limit, and ready-to-send requests.", "app.html?sample=1"),
-      item("◎", "Where your data goes", "A map of who gets your data, from the policy's own words.", "data-map.html", { hl: true, pill: ["new", "New"] })),
+      item("◎", "Where your data goes", "A map of who gets your data, from the policy's own words.", "data-map.html")),
     el("div", {}, el("h5", {}, "Go further"),
+      item("⌑", "Check with Inkwell bookmark", "One click on any policy, in any browser. No install.", "get.html", { hl: true, pill: ["new", "New"] }),
       item("⇄", "Compare two policies", "Side by side, differences first. Never picks a winner.", "compare.html"),
       item("◫", "Your dashboard", "Every check saved. Check again later to see what changed.", "dashboard.html"),
       item("⬡", "Chrome extension", "Check a site's policy before you sign up. Fix things in one click.", "guides.html#extension")),
     el("div", {}, el("h5", {}, "Featured"),
-      el("a", { class: "mm-feature", href: "data-map.html" }, el("span", { class: "mm-pill new" }, "New"),
-        el("p", {}, "See where your data goes: advertisers, analytics, partners. Then cut the lines you don't want."),
-        el("span", { class: "mm-go" }, "Explore the data map →"))));
+      el("div", { class: "mm-feature" }, el("span", { class: "mm-pill new" }, "New"),
+        el("p", {}, "Reading a privacy policy? Click ", el("b", {}, "Check with Inkwell"), " in your bookmarks bar and get the answers. Works in every browser."),
+        bookmarkButton({ cls: "bm-sm mm-bm" }),
+        el("a", { class: "mm-go", href: "get.html" }, "How it works →"))));
 }
 
 function resourcesPanel() {
@@ -42,8 +45,7 @@ function resourcesPanel() {
   const panel = el("div", { class: "mm-panel", id: "mm-resources", role: "menu", "aria-label": "Resources", hidden: true },
     el("div", {}, el("h5", {}, "Learn"),
       item("❖", "Guides", "What really happens to your data when you click “I agree”.", "guides.html"),
-      item("?", "What we check", "The 8 key questions, and how we find the answers.", home("#checks")),
-      item("◎", "Reading the data map", "What the red, grey and dashed lines mean, and how to cut them.", "data-map.html#how")),
+      item("?", "What we check", "The 8 key questions, and how we find the answers.", home("#checks"))),
     el("div", {}, el("h5", {}, "Community"),
       item("★", "Reviews", "Read what people think of Inkwell, and how they rated it.", "reviews.html", { hl: true }),
       item("✍", "Rate Inkwell", "Tell us how it went. Takes a minute.", null, { onclick: rate })),

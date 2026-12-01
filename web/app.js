@@ -12,6 +12,7 @@ import { openStore } from "./store.js";
 import { gloss, initReportView, openFix, renderFixbar, renderHead, renderPanel, tabsFor } from "./reportview.js";
 import { getRecent, mountShell, setRecent } from "./shell.js";
 import { asLink, el } from "./shared.js";
+import { bookmarkButton, bookmarkUsed, markBookmarkUsed } from "./bookmarklet.js";
 
 // Mirror the API limits: 1 MB (300 KB for a free check) and at most 200 paragraphs per check.
 const MAX_BYTES = 1000000, GUEST_MAX_BYTES = 300000, MAX_PARAGRAPHS = 200;
@@ -341,6 +342,62 @@ async function run(linkUrl = null, confirmed = false) {
   await screen.close();
   await afterAnalysis(text);
   setRecent(state.saved);
+  updateSetup({ first: true });
+  if (!state.fromBookmark) setTimeout(bookmarkTip, 1800);
+  state.fromBookmark = false;
+}
+
+/* ---------- Getting set up: the checklist after sign-up, and the bookmark tip ---------- */
+
+const SETUP = "inkwell-setup", TIP = "inkwell-bm-tip";
+const readSetup = () => { try { return JSON.parse(localStorage.getItem(SETUP)) || null; } catch { return null; } };
+const writeSetup = (v) => { try { localStorage.setItem(SETUP, JSON.stringify(v)); } catch { /* not remembered */ } };
+
+/** Turns the checklist on for this browser (a new account, or ?setup=1 to see it again). */
+function startSetup() { if (!readSetup()) writeSetup({ show: true, bm: false, first: false }); }
+function updateSetup(change) { const v = readSetup(); if (v) { writeSetup({ ...v, ...change }); renderSetup(); } }
+
+/** "3 steps to get set up": account, the Check with Inkwell button, a first check. Shown on the paste screen until hidden. */
+function renderSetup() {
+  const v = readSetup();
+  let box = $("setup");
+  if (!v?.show) { if (box) box.hidden = true; return; }
+  if (!box) { box = el("section", { class: "setup card", id: "setup", "aria-label": "Getting set up" }); $("intro").before(box); }
+  const steps = [
+    { done: true, title: state.ctx?.enabled ? "Create your account" : "Open Inkwell" },
+    { done: v.bm || bookmarkUsed(), title: "Add the Check with Inkwell button", text: "Drag it to your bookmarks bar, then click it on any privacy policy.",
+      act: () => [bookmarkButton({ cls: "bm-sm" }), el("button", { type: "button", class: "link setup-did", onclick: () => updateSetup({ bm: true }) }, "I've added it")] },
+    { done: v.first || Object.keys(state.saved || {}).length > 0, title: "Check your first policy", text: "Paste a link below, or try the sample." },
+  ];
+  const left = steps.filter((x) => !x.done).length, next = steps.findIndex((x) => !x.done);
+  box.hidden = !$("results").hidden || !$("arrive").hidden;
+  box.replaceChildren(
+    el("div", { class: "setup-head" },
+      el("div", {}, el("h2", {}, left ? `Welcome to Inkwell. ${steps.length} steps to get set up` : "You're all set"),
+        el("p", { class: "fine" }, left ? "Takes about a minute. You can hide this any time." : "Inkwell is ready whenever you're about to click “I agree”.")),
+      el("button", { type: "button", class: "link setup-hide", onclick: () => updateSetup({ show: false }) }, left ? "Hide" : "Close")),
+    el("div", { class: "setup-bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(steps.length), "aria-valuenow": String(steps.length - left) },
+      el("i", { style: `width:${((steps.length - left) / steps.length) * 100}%` })),
+    el("ol", { class: "setup-steps" }, steps.map((x, i) => el("li", { class: `${x.done ? "done" : ""}${i === next ? " next" : ""}` },
+      el("span", { class: "setup-check", "aria-hidden": "true" }, x.done ? "✓" : ""),
+      el("span", { class: "setup-text" }, el("b", {}, x.title, x.done ? el("span", { class: "sr-only" }, " (done)") : null), x.text && !x.done ? el("small", {}, x.text) : null),
+      i === next && x.act ? el("span", { class: "setup-act" }, x.act()) : null))));
+}
+
+/** Once, after a first check (not one that came from the bookmark): "Next time, skip the copy and paste". */
+function bookmarkTip() {
+  let seen = false;
+  try { seen = !!localStorage.getItem(TIP); } catch { seen = true; }
+  if (seen || bookmarkUsed() || readSetup()?.bm || matchMedia("(max-width: 760px)").matches || document.querySelector(".tour-pop, .bm-tip")) return;
+  try { localStorage.setItem(TIP, "1"); } catch { /* shown once per visit at worst */ }
+  const close = () => tip.remove();
+  const tip = el("aside", { class: "bm-tip", role: "dialog", "aria-labelledby": "bm-tip-title" },
+    el("button", { type: "button", class: "bm-tip-x", "aria-label": "Close", onclick: close }, "✕"),
+    el("h4", { id: "bm-tip-title" }, "Next time, skip the copy and paste"),
+    el("p", {}, "Add the Check with Inkwell button. On any privacy policy, one click brings it here."),
+    el("div", { class: "bm-tip-row" }, bookmarkButton({ cls: "bm-sm bm-light" }), el("span", { class: "bm-tip-hint" }, "← drag to your bookmarks bar")),
+    el("div", { class: "bm-tip-row" }, el("a", { href: "get.html" }, "How it works"), el("button", { type: "button", class: "bm-tip-later", onclick: close }, "Not now")));
+  document.body.append(tip);
 }
 
 /* ---------- Results ---------- */
@@ -352,6 +409,7 @@ function renderResults() {
   $("results").hidden = false;
   $("intro").hidden = true; $("workspace").hidden = true;
   $("guest-banner").hidden = true;  // The report's own sign-up card says the same, once.
+  if ($("setup")) $("setup").hidden = true;
   if (!state.rtab || !tabsFor().some(([id]) => id === state.rtab)) state.rtab = state.guest || !current().report ? "policy" : "overview";
   renderArea();
   if (!state.savedView) { renderKpis(); renderOverview(); renderFaqs(); renderDoc(); }
@@ -694,6 +752,61 @@ function renderArrival() {
     el("button", { type: "button", class: "arrive-other", onclick: () => leaveArrival(false) }, "Not this one? Paste a different link or text")));
 }
 
+/**
+ * Opened by the "Check with Inkwell" bookmark (app.html?from=bookmark): the page that opened this tab sends its text
+ * with postMessage. Only the tab that opened us is listened to, only once, and nothing is checked until the person
+ * clicks, so another site can't quietly run checks in someone's name.
+ */
+function waitForBookmark() {
+  if (!window.opener) return;
+  $("intro").hidden = true; $("workspace").hidden = true;
+  $("arrive").replaceChildren(el("div", { class: "card arrive-card enter" },
+    el("img", { class: "welcome-mark", src: "logo.svg?v=2", alt: "" }), el("h1", {}, "Getting the page…"),
+    el("p", {}, "Inkwell is receiving the text of the page you were on.")));
+  $("arrive").hidden = false;
+  const timeout = setTimeout(() => { removeEventListener("message", onMessage); leaveBookmark(false); setStatus("The page didn't arrive. Click the bookmark again, or paste the policy here."); }, 20000);
+  function onMessage(e) {
+    const d = e.data;
+    if (e.source !== window.opener || !d || d.source !== "inkwell-bookmarklet" || typeof d.text !== "string" || typeof d.url !== "string") return;
+    removeEventListener("message", onMessage); clearTimeout(timeout);
+    markBookmarkUsed();
+    try { e.source.postMessage({ type: "inkwell-got-it" }, e.origin); } catch { /* the other tab closed */ }
+    showBookmark({ url: d.url.slice(0, 2048), title: String(d.title || "").slice(0, 200), text: d.text.slice(0, 900000) });
+  }
+  addEventListener("message", onMessage);
+}
+
+function showBookmark(page) {
+  state.bookmark = page;
+  const site = siteOf(page.url), n = paragraphs(page.text);
+  $("arrive").replaceChildren(el("div", { class: "card arrive-card enter" },
+    el("img", { class: "welcome-mark", src: "logo.svg?v=2", alt: "" }),
+    el("h1", {}, `Check ${site}'s policy?`),
+    el("p", {}, "You clicked Check with Inkwell on this page. Inkwell has its text, and checks it only when you say so:"),
+    el("div", { class: "arrive-from" }, el("strong", {}, site), "·", el("span", {}, page.url.replace(/^https?:\/\//i, "").slice(0, 90))),
+    el("p", { class: "fine" }, n < 3 ? "That page had very little text. If it isn't the privacy policy, open the policy and click the bookmark there."
+      : `${plural(n, "paragraph")} of text. The text is checked and thrown away, never stored.`),
+    el("button", { type: "button", class: "btn btn-primary btn-lg btn-block", onclick: () => leaveBookmark(true) }, `Check ${site}'s policy`),
+    el("button", { type: "button", class: "arrive-other", onclick: () => leaveBookmark(false) }, "Not this one? Paste a different link or text")));
+}
+
+function leaveBookmark(check) {
+  const page = state.bookmark;
+  state.bookmark = null;
+  $("arrive").hidden = true; $("intro").hidden = false; $("workspace").hidden = false;
+  history.replaceState(null, "", location.pathname);
+  renderSetup();
+  const text = check && page ? tidyParagraphs(page.text) : "";
+  $("policy").value = text;
+  updateCounts();
+  if (!check || !page) return $("policy").focus();
+  state.source = { text, url: page.url, site: siteOf(page.url) };  // The report is named after the site, as for a link.
+  state.checkAnyway = true;  // They chose this page themselves; don't second-guess it.
+  state.fromBookmark = true;
+  if (ready()) run();
+  else { state.autoRun = true; setStatus("Starting as soon as Inkwell is ready…", "busy"); }
+}
+
 function leaveArrival(check) {
   const url = state.arriving;
   state.arriving = null;
@@ -725,9 +838,11 @@ async function connect() {
   state.user = user;
   const params = new URLSearchParams(location.search);
   const welcome = (user || !state.ctx.enabled) && params.get("welcome") ? showWelcome(params.get("welcome")) : null;
+  if (params.get("welcome") === "new" || params.has("setup")) startSetup();
   if (params.has("welcome")) { params.delete("welcome"); history.replaceState(null, "", location.pathname + (params.size ? `?${params}` : "")); }
   const arriving = params.get("url");
   if (arriving && asLink(arriving)) showArrival(asLink(arriving));
+  else if (params.get("from") === "bookmark") waitForBookmark();
   $("guest-banner").hidden = !state.guest;
   updateCounts();  // Free checks have a lower size limit.
   if (state.ctx.enabled && user) state.ctx.fb.onAuthStateChanged(state.ctx.auth, async (u) => { if (!u && !isLeaving()) { await syncExtensionSignOut(); location.replace("/"); } });
@@ -742,6 +857,7 @@ async function connect() {
     await loadSaved();
     setRecent(state.saved);
     renderPasteChips();
+    renderSetup();
     welcome?.done(Object.keys(state.saved || {}).length);
     renderPasteFocus();
     renderArrival();

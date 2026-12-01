@@ -3,6 +3,7 @@ import { currentUser, startAuth, toggleTheme } from "./auth.js";
 import { mountMenus } from "./menu.js";
 import { initTour } from "./tour.js";
 import { inkwell } from "./progress.js";
+import { bookmarkButton } from "./bookmarklet.js";
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -74,3 +75,4 @@ async function account() {
 }
 
 nav(); rotate(); reveal(); demo(); account();
+$("hero-bm-slot")?.replaceWith(bookmarkButton({ cls: "bm-sm" }));
