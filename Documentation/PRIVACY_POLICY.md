@@ -40,8 +40,7 @@ rights that apply to you. That choice is saved in your browser, not on our serve
 ## Who else is involved
 We don't sell your data, and we don't show ads or share your data with advertisers. We share data
 only with the service providers that run Inkwell:
-- Google Cloud runs our server in the United States. [Confirm: its standard request logs record
-  your IP address, the time and the page requested, and are kept for 30 days.]
+- Google Cloud runs our server in the United States.
 - Google Firebase handles sign-in and stores accounts, saved reports and reviews.
 - Google Fonts: your browser downloads our fonts from Google, which sees your IP address.
 - Google or GitHub, only if you choose to sign in with them.
@@ -50,7 +49,6 @@ only with the service providers that run Inkwell:
 - Policy text: not kept.
 - Check counts: up to an hour.
 - Account, saved reports and reviews: until you delete them.
-- Server logs: [30 days, once confirmed].
 
 ## Your choices
 - Delete any saved report from your dashboard, or your review from the Reviews page.
