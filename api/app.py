@@ -45,6 +45,10 @@ WEIGHTS_CACHE = Path(os.environ.get("INKWELL_WEIGHTS_CACHE", Path.home() / ".cac
 # Folder names to try in the weights repo, run name first. The five-class run is uploaded there as
 # Five_Class_Combined_Roberta/seed_42 (same thresholds as runs/roberta-five-class-seed42).
 REPO_FOLDERS = {"roberta-five-class-seed42": ["roberta-five-class-seed42", "Five_Class_Combined_Roberta/seed_42"]}
+# Optional: a folder that already holds the served run's model/ and tokenizer/, such as a Cloud Storage bucket
+# mounted into Cloud Run (see docs/deploy-weights-to-cloud-storage.md). Loading from it skips the ~500 MB
+# download on every cold start. If it's unset, or the files aren't there, the weights come from Hugging Face.
+WEIGHTS_DIR = os.environ.get("INKWELL_WEIGHTS_DIR", "").strip()
 # Load encoders after the server starts (default) or before it accepts traffic ("0"; for hosts such as
 # Cloud Run that throttle CPU outside requests, where a background load would stall).
 BACKGROUND_LOAD = os.environ.get("INKWELL_BACKGROUND_LOAD", "1") != "0"
@@ -171,7 +175,13 @@ def load(key):
     run = RUNS / MODELS[key][1]
     if importlib.util.find_spec("torch") is None:
         raise RuntimeError("Model packages are not installed (pip install -r api/requirements-encoders.txt)")
-    predictor = Predictor(fetch(run))
+    local = Path(WEIGHTS_DIR) if WEIGHTS_DIR else None
+    if local and (local / "model" / "config.json").is_file() and (local / "tokenizer").is_dir():
+        predictor = Predictor(run, weights=local)  # The run's metadata stays in the image; only the weights are mounted.
+    else:
+        if local:
+            print(f"INKWELL_WEIGHTS_DIR={WEIGHTS_DIR} has no model/config.json and tokenizer/; using {WEIGHTS_REPO} instead", flush=True)
+        predictor = Predictor(fetch(run))
     if predictor.labels != CLASSES:
         raise RuntimeError(f"{run.name} has classes {predictor.labels}, expected {CLASSES}")
     return predictor
