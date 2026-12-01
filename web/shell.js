@@ -4,10 +4,11 @@
 import { openPalette } from "./palette.js";
 import { exposureCells } from "./visuals.js";
 import { el } from "./shared.js";
+import { bookmarkSeen } from "./bookmarklet.js";
 
 const NAV = [
   ["✎", "Check a policy", "app.html"], ["◫", "Dashboard", "dashboard.html"], ["⇄", "Compare", "compare.html"],
-  ["◎", "Data map", "data-map.html"], ["★", "Reviews", "reviews.html"],
+  ["◎", "Data map", "data-map.html"], ["★", "Reviews", "reviews.html"], ["⌑", "Bookmark", "get.html"],
 ];
 const COLOR = { red: "#e5534b", fixed: "#8fd3ad", yellow: "#e9b949", green: "#2f9e62" };
 let recent = loadRecent();
@@ -55,7 +56,8 @@ export function mountShell(active) {
   const page = location.pathname.split("/").pop() || "app.html";
   const nav = el("nav", { class: "shell-nav", "aria-label": "Inkwell" }, NAV.map(([icon, label, href]) =>
     el("a", { href, class: (active || page) === href ? "on" : null, "aria-current": (active || page) === href ? "page" : null },
-      el("i", { "aria-hidden": "true" }, icon), label)));
+      el("i", { "aria-hidden": "true" }, icon), label,
+      href === "get.html" && !bookmarkSeen() ? el("span", { class: "shell-new" }, "New") : null)));
   recentBox = el("div", { class: "shell-recents" });
   const closeBtn = el("button", { type: "button", class: "shell-close", "aria-label": "Close the menu", title: "Close the menu", onclick: () => closeRail() }, "✕");
   const rail = el("aside", { class: "shell", id: "shell", "aria-label": "Inkwell navigation" },

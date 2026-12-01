@@ -176,3 +176,14 @@ a, button, summary, select, label[for], [role="button"], [role="tab"], [role="sw
 input[type="checkbox"], input[type="radio"], input[type="range"], input[type="file"], input[type="submit"], input[type="button"] { cursor: var(--cur-ptr); }
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="submit"]):not([type="button"]), textarea, [contenteditable="true"] { cursor: text; }
 :disabled, [aria-disabled="true"] { cursor: not-allowed !important; }
+
+/* The draggable "Check with Inkwell" bookmark button (see bookmarklet.js). */
+.bm-wrap { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.bm-btn { display: inline-flex; align-items: center; gap: 9px; height: 42px; padding: 0 16px; border-radius: 10px; background: var(--brand); color: var(--on-brand);
+  font: 600 14.5px var(--font-ui); text-decoration: none; white-space: nowrap; cursor: grab; box-shadow: var(--shadow-sm); transition: transform .15s; }
+.bm-btn:hover { text-decoration: none; transform: translateY(-1px); color: var(--on-brand); }
+.bm-btn:active { cursor: grabbing; }
+.bm-btn img { width: 20px; height: 20px; border-radius: 5px; box-shadow: 0 0 0 1.5px currentColor; }
+.bm-btn.bm-sm { height: 34px; padding: 0 12px; font-size: 13.5px; } .bm-btn.bm-sm img { width: 17px; height: 17px; }
+.bm-btn.bm-light { background: #fff; color: #0a0a0a; } .bm-btn.bm-light:hover { color: #0a0a0a; }
+.bm-hint { font-size: 12.5px; color: var(--text-3); }
