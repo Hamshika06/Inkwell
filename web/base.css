@@ -161,7 +161,24 @@ a:hover { text-decoration: underline; }
 .inkwell .iw-glass { stroke: var(--border-strong); stroke-width: 2; }
 .inkwell .iw-neck { fill: #0a0a0a; } .inkwell .iw-cap { fill: #262626; }
 .inkwell .iw-shadow { fill: #0a0a0a; opacity: .12; }
-.inkwell .iw-drop { opacity: 0; }
+/* Black ink. Light theme: clear glass on paper. Dark theme: the empty glass is lit grey so the black ink reads against it. */
+.inkwell { --iw-ink-a: #2a2a2a; --iw-ink-b: #111; --iw-ink-c: #000; --iw-surface: #4a4a4a; --iw-empty: transparent; --iw-drop-edge: rgba(0, 0, 0, .15); --iw-ripple: rgba(255, 255, 255, .75); --iw-splash-edge: transparent; }
+:root[data-theme="dark"] .inkwell { --iw-ink-a: #1c1c1c; --iw-ink-b: #0b0b0b; --iw-ink-c: #000; --iw-surface: #6a6a6a; --iw-empty: #4a4a4a; --iw-drop-edge: rgba(255, 255, 255, .5); --iw-ripple: rgba(220, 220, 220, .75); --iw-splash-edge: rgba(255, 255, 255, .45); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .inkwell { --iw-ink-a: #1c1c1c; --iw-ink-b: #0b0b0b; --iw-ink-c: #000; --iw-surface: #6a6a6a; --iw-empty: #4a4a4a; --iw-drop-edge: rgba(255, 255, 255, .5); --iw-ripple: rgba(220, 220, 220, .75); --iw-splash-edge: rgba(255, 255, 255, .45); }
+}
+.inkwell .iw-ink-a { stop-color: var(--iw-ink-a); } .inkwell .iw-ink-b { stop-color: var(--iw-ink-b); } .inkwell .iw-ink-c { stop-color: var(--iw-ink-c); }
+.inkwell .iw-surface { fill: var(--iw-surface); }
+.inkwell .iw-empty { fill: var(--iw-empty); }
+.inkwell .iw-glass { fill-opacity: .4; }
+.inkwell .iw-drop { opacity: 0; fill: #0a0a0a; stroke: var(--iw-drop-edge); stroke-width: 1; }
+/* While a check runs the cap sits off to the side and drops fall in through the neck. */
+.inkwell .iw-cap { transform-box: fill-box; transform-origin: 0 100%; transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
+.inkwell.open .iw-cap { transform: translate(-34px, -10px) rotate(-28deg); }
+.inkwell .iw-fall-body { stroke: var(--iw-drop-edge); stroke-width: .6; }
+.inkwell .iw-shine { fill: #fff; opacity: .65; } .inkwell .iw-shine.dim { opacity: .25; }
+.inkwell .iw-splash { fill: #0a0a0a; stroke: var(--iw-splash-edge); stroke-width: .4; }
+.inkwell .iw-ripple { fill: none; stroke: var(--iw-ripple); stroke-width: .9; }
 .inkwell.full .iw-drop { animation: iw-drop .8s cubic-bezier(.5, 0, .9, .5) .2s; }
 @keyframes iw-drop { 0% { opacity: 1; transform: translateY(-14px); } 85% { opacity: 1; transform: translateY(34px); } 100% { opacity: 0; transform: translateY(38px); } }
 .inkwell.big { width: 120px; margin-bottom: 14px; }

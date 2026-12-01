@@ -121,13 +121,22 @@
 .tile-legend .dot { width: 9px; height: 9px; margin-right: 5px; display: inline-block; vertical-align: 0; }
 .tile-fine { margin: 10px 0 0; font-size: 12.5px; color: var(--text-3); display: block; }
 .tile-fine .win { color: var(--success); font-weight: 600; }
-.tile-next { background: linear-gradient(135deg, #0a0a0a, #2a2a2a); border: 0; color: #fff; display: flex; flex-direction: column; }
-.tile-next h4 { color: #bdbdbd; }
+/* "Fix next": a warm paper card in the light theme, the dark gradient card in the dark theme. */
+.tile-next { --tn-bg: var(--surface-2); --tn-line: var(--border); --tn-text: var(--text); --tn-k: var(--text-3); --tn-s: var(--text-2);
+  --tn-btn: var(--brand); --tn-btn-text: var(--on-brand); --tn-btn-hover: var(--brand-hover);
+  background: var(--tn-bg); border: 1px solid var(--tn-line); color: var(--tn-text); display: flex; flex-direction: column; }
+:root[data-theme="dark"] .tile-next { --tn-bg: linear-gradient(135deg, #0a0a0a, #2a2a2a); --tn-line: transparent; --tn-text: #fff; --tn-k: #bdbdbd; --tn-s: #d6d6d6;
+  --tn-btn: #fff; --tn-btn-text: #0a0a0a; --tn-btn-hover: #f0f0f0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tile-next { --tn-bg: linear-gradient(135deg, #0a0a0a, #2a2a2a); --tn-line: transparent; --tn-text: #fff; --tn-k: #bdbdbd; --tn-s: #d6d6d6;
+    --tn-btn: #fff; --tn-btn-text: #0a0a0a; --tn-btn-hover: #f0f0f0; }
+}
+.tile-next h4 { color: var(--tn-k); }
 .tile-next-t { margin: 2px 0 6px; font: 600 22px/1.3 var(--font-display); }
-.tile-next-s { margin: 0 0 16px; color: #d6d6d6; font-size: 14px; }
-.tile-next .btn-light { align-self: flex-start; margin-top: auto; background: #fff; border-color: #fff; color: #0a0a0a; font-weight: 600; }
-.tile-next .btn-light:hover { background: #f0f0f0; }
-.tile-next.done { background: linear-gradient(135deg, #2f9e62, #1e7a49); }
+.tile-next-s { margin: 0 0 16px; color: var(--tn-s); font-size: 14px; }
+.tile-next .btn-light { align-self: flex-start; margin-top: auto; background: var(--tn-btn); border-color: var(--tn-btn); color: var(--tn-btn-text); font-weight: 600; }
+.tile-next .btn-light:hover { background: var(--tn-btn-hover); border-color: var(--tn-btn-hover); }
+.tile-next.done { background: linear-gradient(135deg, #2f9e62, #1e7a49); border: 0; color: #fff; --tn-btn: #fff; --tn-btn-text: #0a0a0a; --tn-btn-hover: #f0f0f0; }
 .tile-next.done h4 { color: #c8f0d8; } .tile-next.done .tile-next-s { color: #dff5e8; }
 .tile-next.quiet { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
 .tile-next.quiet h4 { color: var(--text-3); } .tile-next.quiet .tile-next-s { color: var(--text-2); }

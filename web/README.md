@@ -4,7 +4,7 @@ Static frontend for the Inkwell API: plain HTML, CSS and JavaScript, with no bui
 
 ## Pages
 
-- **`index.html`**: the public home page: what Inkwell does, an animated example report card, what we check, free vs account, About, our privacy promise and FAQ. No sign-in needed.
+- **`index.html`**: the public home page: what Inkwell does, an animated example report card, what we check, free vs account, the team (About) and FAQ (which holds our privacy promise). No sign-in needed.
 - **`login.html`**: sign in with Google, GitHub, or email and password (with a username at sign-up, and a password reset link). Uses Firebase Authentication; the settings come from the API's `/auth-config`. New email and password accounts stop at a "Check your inbox" screen until the address is confirmed. When sign-in isn't configured on the server, this page says so and links to the app.
 - **`app.html`**: the product. Visitors without an account get a **free check** (300 KB, rate-limited by the API): the report card's verdicts, the quotes for the first two checks that have one, and the topic overview. Everything else shows a "Sign up free" prompt. Signed-in users get everything, and every analysis carries their Firebase ID token, which the API checks. `app.html?sample=1` runs the sample policy straight away.
 

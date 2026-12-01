@@ -207,23 +207,22 @@
       </div>
     </section>
 
-    <!-- About and privacy -->
-    <section class="wrap section two-col">
-      <article id="about" class="reveal">
-        <p class="kicker">About</p>
-        <h2>Built by Token Economy</h2>
-        <p>Inkwell is made by Token Economy, a student team at the University of Maryland. We think you shouldn't need a law degree to know what happens to your data, so we're building the tool we wanted: honest answers, with proof, before you agree.</p>
-      </article>
-      <article id="privacy" class="reveal" style="--d:1">
-        <p class="kicker">Our privacy promise</p>
-        <h2>We practise what we check</h2>
-        <ul class="promise">
-          <li><strong>We don't store the policies you check.</strong> Whether you paste it or give us a link, the full text is analyzed in memory and discarded; it's never logged.</li>
-          <li><strong>We don't sell or share your data</strong>, and we don't show ads.</li>
-          <li><strong>Accounts hold your sign-in details</strong> (name and email, through Google Firebase), what you care about, and your dashboard: each report (the company name, the 8 answers and their quoted sentences), your choices, and a fingerprint of the text to spot changes. You can remove any of it.</li>
-          <li><strong>To stop abuse of free checks</strong>, we count checks per IP address, in memory, for up to an hour.</li>
-        </ul>
-      </article>
+    <!-- About: the team -->
+    <section class="wrap section team" id="about">
+      <div class="team-intro reveal">
+        <p class="kicker">Meet our Creators</p>
+        <h2>The Token Economy Crew</h2>
+        <p>A new app, another endless privacy policy, and that familiar “I Agree” button. <strong>But what are we actually agreeing to?</strong></p>
+        <p>That question sparked our team. We built Inkwell to decode the fine print, uncover how companies collect, use, and share our personal data, and make the details easier for everyone to understand.</p>
+      </div>
+      <ul class="crew reveal" style="--d:1">
+        <li><img src="team/Aniruddhan15.jpg" alt="Aniruddhan Narasimhan" width="64" height="64" loading="lazy"><div class="crew-meta"><div><p class="crew-name">Aniruddhan Narasimhan</p><a class="crew-gh" href="https://github.com/Aniruddhan15" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#gh-mark"/></svg>@Aniruddhan15</a></div><p class="crew-course">MS in Applied Machine Learning<span>University of Maryland</span></p></div></li>
+        <li><img src="team/gowthamsenthil.jpg" alt="Gowtham Senthil" width="64" height="64" loading="lazy"><div class="crew-meta"><div><p class="crew-name">Gowtham Senthil</p><a class="crew-gh" href="https://github.com/gowthamsenthil" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#gh-mark"/></svg>@gowthamsenthil</a></div><p class="crew-course">MS in Applied Machine Learning<span>University of Maryland</span></p></div></li>
+        <li><img src="team/Hamshika06.jpg" alt="Hamshika Radhakrishnan" width="64" height="64" loading="lazy"><div class="crew-meta"><div><p class="crew-name">Hamshika Radhakrishnan</p><a class="crew-gh" href="https://github.com/Hamshika06" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#gh-mark"/></svg>@Hamshika06</a></div><p class="crew-course">MS in Data Science<span>University of Maryland</span></p></div></li>
+        <li><img src="team/swecodes.jpg" alt="Swetha R S" width="64" height="64" loading="lazy"><div class="crew-meta"><div><p class="crew-name">Swetha R S</p><a class="crew-gh" href="https://github.com/swecodes" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#gh-mark"/></svg>@swecodes</a></div><p class="crew-course">MS in Applied Machine Learning<span>University of Maryland</span></p></div></li>
+        <li><img src="team/sreya-design.jpg" alt="Sreya Nagulapati" width="64" height="64" loading="lazy"><div class="crew-meta"><div><p class="crew-name">Sreya Nagulapati</p><a class="crew-gh" href="https://github.com/sreya-design" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#gh-mark"/></svg>@sreya-design</a></div><p class="crew-course">MS in Applied Machine Learning<span>University of Maryland</span></p></div></li>
+      </ul>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gh-mark" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol></svg>
     </section>
 
     <!-- FAQ -->
@@ -231,6 +230,13 @@
       <p class="kicker reveal">FAQ</p>
       <h2 class="reveal">Questions people ask</h2>
       <div class="faq-list">
+        <details class="reveal" id="privacy"><summary>What do you do with my data? (Our privacy promise)</summary>
+        <ul class="promise">
+          <li><strong>We don't store the policies you check.</strong> Whether you paste it or give us a link, the full text is analyzed in memory and discarded; it's never logged.</li>
+          <li><strong>We don't sell or share your data</strong>, and we don't show ads.</li>
+          <li><strong>Accounts hold your sign-in details</strong> (name and email, through Google Firebase), what you care about, and your dashboard: each report (the company name, the 8 answers and their quoted sentences), your choices, and a fingerprint of the text to spot changes. You can remove any of it.</li>
+          <li><strong>To stop abuse of free checks</strong>, we count checks per IP address, in memory, for up to an hour.</li>
+        </ul></details>
         <details class="reveal"><summary>Is this legal advice?</summary><p>No. Inkwell helps you find and understand what a policy says. For legal decisions, talk to a lawyer.</p></details>
         <details class="reveal"><summary>Do you use ChatGPT or another AI to write the answers?</summary><p>No. We use our own classification model, a RoBERTa model fine-tuned on privacy policies, that sorts paragraphs into five topics, plus wording checks. Nothing is generated: every quote is copied straight from the policy.</p></details>
         <details class="reveal"><summary>How accurate is it?</summary><p>On paragraphs it never saw in training, the topic model scores a macro-F1 of 0.80. The checks look for specific wording, so a policy that says something in unusual words can slip past us. That's why every verdict shows its sentence, and why “Not mentioned” means we found no matching wording, not that the company doesn't do it.</p></details>
@@ -255,7 +261,7 @@
       <a class="brand" href="/"><img class="brand-mark" src="logo.svg?v=2" alt=""><span class="brand-name">Inkwell</span></a>
       <p>Inkwell by Token Economy · University of Maryland</p>
       <p class="fine">Not legal advice. Verdicts are based on the wording of the text you submit and may miss things said in other words.</p>
-      <nav aria-label="Footer"><a href="#about">About</a><a href="#privacy">Privacy promise</a><a href="#faq">FAQ</a><a href="reviews.html">Reviews</a><a href="guides.html">Guides</a><a href="data-map.html">Data map</a><a href="get.html">Bookmark</a><a href="app.html">Open Inkwell</a></nav>
+      <nav aria-label="Footer"><a href="#about">Our team</a><a href="#privacy">Privacy promise</a><a href="#faq">FAQ</a><a href="reviews.html">Reviews</a><a href="guides.html">Guides</a><a href="data-map.html">Data map</a><a href="get.html">Bookmark</a><a href="app.html">Open Inkwell</a></nav>
     </div>
   </footer>
 </body>

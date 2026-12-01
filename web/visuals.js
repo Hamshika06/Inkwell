@@ -26,7 +26,7 @@ export function exposureCells(report, done) {
 
 const FACE = { red: ["#e5534b", "#f07c74", "#c9443d"], fixed: ["#2f9e62", "#4dbb7e", "#238052"], green: ["#2f9e62", "#4dbb7e", "#238052"], yellow: ["#e9b949", "#f3cf72", "#cfa137"] };
 const HEIGHT = { red: 54, yellow: 28, green: 8, fixed: 8 };
-const WORD = { red: "worth knowing", fixed: "you limited it", yellow: "not clearly answered", green: "in your favour" };
+const WORD = { red: "needs attention", fixed: "you limited it", yellow: "unclear", green: "in your favor" };
 
 function cube(x, y, h, [front, top, side], extra = "") {
   const w = 24, d = 12;
