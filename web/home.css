@@ -27,6 +27,15 @@
 .nav-links a { color: var(--bar-text-2); font-size: 14.5px; font-weight: 500; }
 .nav-links a:hover { color: var(--bar-text); text-decoration: none; }
 .nav-right { display: flex; align-items: center; gap: 6px; }
+/* Small phones: the header's buttons get a little tighter so "Try it free" always fits. */
+@media (max-width: 420px) {
+  .nav { gap: 8px; }
+  .nav .brand-name { font-size: 18px; }
+  .nav-right { gap: 2px; }
+  .nav-right .btn-primary { padding: 0 12px; font-size: 13.5px; }
+}
+/* The narrowest phones (320–360px): pages with the side menu also show Back, so the logo drops its word. */
+@media (max-width: 360px) { .has-shell .nav .brand-name { display: none; } }
 
 /* Hero */
 .hero {
@@ -34,6 +43,9 @@
   max-width: 1160px; margin: 0 auto; padding: 72px 20px 96px;
 }
 .hero-lines { position: absolute; inset: 0 -20vw; width: calc(100% + 40vw); height: 100%; z-index: -1; opacity: .9; }
+/* The lines and the floating 3D cards reach past the hero on purpose; clip them at the page edge so the page
+   can't be scrolled sideways (body's overflow-x: hidden alone still lets trackpads and phones pan it). */
+main:has(> .hero) { overflow-x: clip; }
 .hero-lines path { fill: none; stroke: color-mix(in srgb, var(--brand) 22%, transparent); stroke-width: 1.5;
   stroke-dasharray: 1800; stroke-dashoffset: 1800; animation: draw 3.4s ease-out forwards; }
 .hero-lines path:nth-child(2) { animation-delay: .3s; stroke: color-mix(in srgb, var(--brand) 14%, transparent); }
@@ -150,7 +162,7 @@
 .plan li { position: relative; padding-left: 24px; font-size: 14.5px; color: var(--text-2); }
 .plan li::before { content: "✓"; position: absolute; left: 0; color: var(--success); font-weight: 700; }
 .plan.soon li::before { content: "◷"; color: var(--text-3); }
-.price { margin: 0 0 20px; font: 600 28px var(--font-display); }
+.price { margin: 0 0 20px; font: 600 clamp(24px, 2.8vw, 28px) var(--font-display); }
 .price small { font: 500 13px var(--font-ui); color: var(--text-3); }
 .plan.featured { border: 2px solid var(--brand); box-shadow: 0 24px 50px -24px color-mix(in srgb, var(--brand) 60%, transparent); transform: translateY(-8px); }
 .ribbon { position: absolute; top: -13px; left: 28px; padding: 4px 12px; border-radius: 999px; background: var(--brand); color: var(--on-brand); font-size: 12px; font-weight: 600; }
@@ -183,6 +195,14 @@
 .home-footer p { margin: 10px 0 0; }
 .home-footer .fine { font-size: 12.5px; }
 .home-footer nav { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 16px; }
+/* Room under the footer for the floating Tour button, so it never covers the footer links. */
+.has-shell .home-footer { padding-bottom: 84px; }
+/* Phones: footer links tall enough to tap with a thumb. */
+@media (max-width: 760px) {
+  .home-footer nav { gap: 0 4px; }
+  .home-footer nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
+  .home-footer nav a:first-child { padding-left: 0; }
+}
 
 /* Scroll reveal: hidden only when JavaScript runs, so the page still reads without it. */
 .js .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--d, 0) * 90ms); }
@@ -201,13 +221,23 @@
 }
 @media (max-width: 560px) {
   .section { padding: 64px 16px; }
-  .wrap { padding: 0 16px; }
+  .wrap { padding-left: 16px; padding-right: 16px; }  /* Sides only, so .section keeps its top and bottom spacing. */
   .hero { padding: 36px 16px 64px; }
   .check-grid { grid-template-columns: 1fr; }
   .nav { padding: 0 14px; }
   #nav-signin { display: none; }
   .hero-ctas .btn { width: 100%; }
   .band, .final { padding: 64px 0; }
+  /* Phones: the step and question cards become compact rows (number or icon beside the title) instead of
+     tall boxes, so the sections read like a native list rather than a squeezed desktop grid. */
+  .steps, .check-grid { gap: 10px; margin-top: 26px; }
+  .steps li, .check-grid article { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: start; padding: 16px 18px; }
+  .step-n, .cg-ic { grid-row: span 2; margin: 0; }
+  .step-n { width: 34px; height: 34px; border-radius: 10px; font-size: 16px; }
+  .steps h3, .check-grid h3 { margin: 4px 0 4px; font-size: 16.5px; line-height: 1.3; }
+  .steps p, .check-grid p { font-size: 14px; line-height: 1.5; }
+  .pain { gap: 10px; margin-top: 26px; }
+  .pain article { padding: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .demo-rows li, .demo-receipt, .demo-action { opacity: 1; transform: none; }
@@ -296,6 +326,9 @@
   .hv-paper { position: relative; left: 0; top: 0; width: auto; height: auto; padding: 18px; } .hv-back1, .hv-back2, .hv-floor, .hv-well, .hv-far { display: none; }
   .hv-cards { position: relative; display: grid; gap: 8px; } .hv-cards li { position: relative; left: 0; top: 0; transform: none !important; white-space: normal; }
   .hv-cards .beam::before { display: none; }
+  .hv-cards .hv-far { display: none; }  /* The blurred background row belongs to the 3D scene only. */
+  /* Each row's verdict sits at the right edge, so the Yes / Not said labels line up. */
+  .hv-cards li b, .h3-chips li b { margin-left: auto; flex: none; }
 }
 @media (prefers-reduced-motion: reduce) { .hv-rig { transition: none; } .hv-stage .hv-cards li, .js .hv-stage:not(.play) .hv-cards li { animation: none; opacity: 1; transform: translateZ(var(--z)); } }
 

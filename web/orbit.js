@@ -69,7 +69,7 @@ const START = { limit: [28, 212, 118, 330], limited: [40, 160, 320], service: [3
  * Every planet is a <g class="planet" data-key="…"> so the page can make it clickable.
  */
 export function orbitSvg(flows, { company = "This company", gives = [], selected, compact = false, id = "orb" } = {}) {
-  const W = compact ? 420 : 900, H = compact ? 300 : 520, cx = compact ? 236 : 488, cy = compact ? 156 : 286, s = compact ? 0.56 : 1;
+  const W = compact ? 444 : 900, H = compact ? 300 : 520, cx = compact ? 236 : 488, cy = compact ? 156 : 286, s = compact ? 0.56 : 1;
   const rings = [[150, 66], [250, 110], [345, 152]].map(([rx, ry]) => [rx * s, ry * s]);
   const at = (lane, deg) => {
     const [a, b] = lane === 0.5 ? [(rings[0][0] + rings[1][0]) / 2, (rings[0][1] + rings[1][1]) / 2] : rings[lane];
@@ -152,7 +152,9 @@ export function orbitSvg(flows, { company = "This company", gives = [], selected
       + `<circle cx="${px}" cy="${py}" r="${r}" fill="url(#${id}-${f.kind})"/><ellipse cx="${px - r / 3}" cy="${py - r / 2.6}" rx="${r / 2.6}" ry="${r / 5}" fill="#fff" opacity=".55"/>`
       + `<text x="${px}" y="${py + 4}" text-anchor="middle" font-size="${f.glyph === "Ad" ? 11 : 13}" font-weight="700" fill="#fff">${f.kind === "limited" ? "✓" : esc(f.glyph || "•")}</text>`;
     if (compact) {
-      g += `<text x="${px}" y="${py + r + 15}" text-anchor="middle" font-size="13" font-weight="700" fill="${ink}">${esc(f.name.split(" ")[0])}</text>`;
+      // One word under each planet: the first real word ("A company that buys them" shows "Company", not "A").
+      const word = f.name.split(" ").find((w) => !/^(a|an|the)$/i.test(w)) || f.name;
+      g += `<text x="${px}" y="${py + r + 17}" text-anchor="middle" font-size="15.5" font-weight="700" fill="${ink}">${esc(word[0].toUpperCase() + word.slice(1))}</text>`;
     } else {
       const phrase = f.phrase.length > 24 ? `${f.phrase.slice(0, 23)}…` : f.phrase, w = Math.max(f.name.length * 7.4 + 20, phrase.length * 5.6 + 24);
       g += `<rect x="${px - w / 2}" y="${py + r + 8}" width="${w}" height="38" rx="10" fill="var(--orb-card, #fff)" stroke="${col}" stroke-opacity="${on ? 0.9 : 0.5}" stroke-width="${on ? 2 : 1.2}"/>`

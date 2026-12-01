@@ -30,6 +30,7 @@ const TOPICS = [
     snippets: [
       { tone: "unknown", label: "Vague", text: "We may use your information for other business purposes.", note: "Says almost nothing. Easy to skim past." },
       { tone: "bad", label: "Watch out", text: "By continuing to use the service, you agree to any changes to this policy.", note: "They can change the rules without asking you." },
+      { tone: "good", label: "Clear", text: "We never sell your personal information, and you can delete your account at any time in Settings.", note: "Says it plainly. Easy to check." },
     ],
     card: [{ title: "Sells your data", tone: "bad", verdict: "Yes, or it may count as a sale" },
       { title: "Lets you delete your data", tone: "good", verdict: "Yes" },
@@ -47,6 +48,7 @@ const TOPICS = [
     snippets: [
       { tone: "unknown", label: "Vague", text: "We share information with our trusted partners.", note: "Who? For what? It doesn't say." },
       { tone: "bad", label: "They do", text: "We share data with advertising partners to personalize the ads you see.", note: "Your data leaves to build ad profiles." },
+      { tone: "good", label: "Clear", text: "We share your email address only with our payment provider, to process your orders.", note: "Names who gets it, and why." },
     ],
     card: [{ title: "Shares your data with other companies", tone: "bad", verdict: "Yes", quote: "We share data with advertising partners to personalize the ads you see." },
       { title: "Uses your data for targeted ads", tone: "bad", verdict: "Yes" }],
@@ -63,6 +65,7 @@ const TOPICS = [
     snippets: [
       { tone: "bad", label: "They do", text: "We may sell personal information to advertising partners.", note: "A clear yes, often deep in the policy." },
       { tone: "unknown", label: "Unclear", text: "We share data with partners to show you relevant ads.", note: "Not called a sale, but it may count as one." },
+      { tone: "good", label: "Clear", text: "We do not sell or share your personal information.", note: "A plain no. Still check for exceptions." },
     ],
     card: [{ title: "Sells your data", tone: "bad", verdict: "Yes, or it may count as a sale", quote: "We may sell personal information to advertising partners." },
       { title: "Uses your data for targeted ads", tone: "bad", verdict: "Yes" }],
@@ -147,7 +150,7 @@ const svg = (name) => {
 
 const stops = TOPICS.map((t, i) => {
   const [x, y] = SPOTS[i];
-  return el("button", { type: "button", class: `gd-stop${y < 150 ? " up" : ""}`, style: `left:${x}%;top:${y}px`, "aria-pressed": "false",
+  return el("button", { type: "button", class: `gd-stop${y < 150 ? " up" : ""}`, style: `--x:${x}%;--y:${y}px`, "aria-pressed": "false",
     "aria-controls": "gd-detail", "data-id": t.id, onclick: () => select(t.id, true), onkeydown: (e) => arrows(e, i) },
   el("span", { class: "gd-pin" }, svg(t.icon)), el("span", { class: "gd-lab" }, el("b", {}, t.title), el("small", {}, t.hint)));
 });
@@ -185,6 +188,9 @@ function select(id, scroll, remember = true) {
       el("ul", { class: "gd-facts" }, t.facts.map((f, n) => el("li", {}, el("b", {}, String(n + 1)), el("span", {}, f))))),
     el("div", {},
       el("p", { class: "gd-h" }, "What it looks like in a policy"),
+      el("p", { class: "gd-key", "aria-label": "Colour key" },
+        el("span", {}, el("i", { class: "good" }), "Clear"), el("span", {}, el("i", { class: "unknown" }), "Vague"),
+        el("span", {}, el("i", { class: "bad" }), "Watch out")),
       t.snippets.map((s) => el("div", { class: "gd-snip" }, el("span", { class: `gd-tag ${s.tone}` }, s.label), el("q", {}, s.text), el("small", {}, s.note)))),
     el("div", {},
       el("div", { class: "gd-helps" },
@@ -204,6 +210,52 @@ const fromHash = () => TOPICS.some((t) => t.id === location.hash.slice(1)) ? loc
 select(fromHash() || TOPICS[0].id, false, false);
 addEventListener("hashchange", () => { const id = fromHash(); if (id) select(id, true); });
 
+/* ---------- Phones: the circles stack down the page and the trail winds between them ---------- */
+
+// Below 860px the circles sit in one column, alternating left and right, and this second trail is drawn through
+// their centres (redrawn whenever the column changes size). The wide trail above is hidden there.
+const PHONE = matchMedia("(max-width: 860px)");
+const NS = "http://www.w3.org/2000/svg";
+const vtrail = document.createElementNS(NS, "svg");
+vtrail.setAttribute("class", "gd-vtrail");
+vtrail.setAttribute("aria-hidden", "true");
+vtrail.setAttribute("focusable", "false");
+vtrail.innerHTML = '<defs><linearGradient id="gd-vgrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1">'
+  + '<stop offset="0" style="stop-color: var(--g-trail-a)"/><stop offset="1" style="stop-color: var(--g-trail-b)"/></linearGradient></defs>'
+  + '<path class="gd-trail-base" id="gd-vbase"/><path class="gd-vline" id="gd-vline"/>';  // Fixed markup, no user input.
+$("gd-stops").prepend(vtrail);
+let vRevealed = false;  // Until the dot has run once, the coloured line is hidden (drawn, but dashed away).
+
+/** Draws the phone trail through the circle centres. Returns the points and one path string per segment. */
+function drawVTrail() {
+  if (!PHONE.matches) return null;
+  const box = $("gd-stops"), b = box.getBoundingClientRect();
+  const pts = stops.map((s) => {
+    const r = s.querySelector(".gd-pin").getBoundingClientRect();
+    return [r.left + r.width / 2 - b.left, r.top + r.height / 2 - b.top];
+  });
+  // Leave each circle heading down and arrive at the next from above, so the line stays clear of the labels.
+  const segs = pts.slice(1).map(([x1, y1], i) => {
+    const [x0, y0] = pts[i], k = (y1 - y0) * .62;
+    return ` C ${x0} ${y0 + k}, ${x1} ${y1 - k}, ${x1} ${y1}`;
+  });
+  const d = `M ${pts[0][0]} ${pts[0][1]}${segs.join("")}`;
+  vtrail.setAttribute("width", b.width);
+  vtrail.setAttribute("height", b.height);
+  vtrail.setAttribute("viewBox", `0 0 ${b.width} ${b.height}`);
+  vtrail.querySelector("linearGradient").setAttribute("y2", b.height);
+  $("gd-vbase").setAttribute("d", d);
+  const line = $("gd-vline");
+  line.setAttribute("d", d);
+  if (vRevealed) { line.style.strokeDasharray = ""; line.style.strokeDashoffset = ""; }
+  else { const L = line.getTotalLength(); line.style.strokeDasharray = `${L} ${L}`; line.style.strokeDashoffset = L; }
+  return { pts, segs };
+}
+function revealVTrail() { vRevealed = true; drawVTrail(); }
+if ("ResizeObserver" in window) new ResizeObserver(() => drawVTrail()).observe($("gd-stops"));
+PHONE.addEventListener?.("change", () => drawVTrail());
+drawVTrail();
+
 /* ---------- The trail: one run of the dot when the trail first comes into view ---------- */
 
 // The whole run is built as keyframes up front and handed to the browser's animation engine (Web Animations),
@@ -213,6 +265,20 @@ const RUN_MS = 3000;
 const KEYS = 150;  // Keyframes along the trail.
 // Gentle ease in and out, so the dot never looks stalled at the start or the end.
 const ease = (p) => (1 - Math.cos(Math.PI * p)) / 2;
+const uneased = (f) => Math.acos(1 - 2 * Math.min(1, Math.max(0, f))) / Math.PI;  // ease() backwards.
+
+/** Each circle's pulse, on the run's own clock, peaking just as the dot is over the circle's centre. */
+function pulseCircles(reach, clock) {
+  const PULSE_MS = 650, PEAK = .35;
+  const pulses = stops.flatMap((stop, i) => {
+    const pin = stop.querySelector(".gd-pin"), at = { delay: Math.max(0, reach[i] - PULSE_MS * PEAK), easing: "linear" };
+    const list = [pin.animate([{ transform: "scale(1)", easing: "ease-out" }, { transform: "scale(1.16)", offset: PEAK, easing: "ease-in-out" }, { transform: "scale(1)" }], { ...at, duration: PULSE_MS })];
+    try { list.push(pin.animate([{ opacity: .9, transform: "scale(1)" }, { opacity: 0, transform: "scale(1.75)" }], { ...at, duration: 800, pseudoElement: "::after" })); }
+    catch { /* No pseudo-element animations in this browser: the scale alone. */ }
+    return list;
+  });
+  clock.ready.then(() => { for (const a of pulses) a.startTime = clock.startTime; });  // One shared clock.
+}
 
 let trailStarted = false;
 function runTrail() {
@@ -220,10 +286,49 @@ function runTrail() {
   trailStarted = true;
   const path = $("gd-trail"), dot = $("gd-dot"), map = document.querySelector(".gd-map");
   const reveal = $("gd-reveal"), revealIn = $("gd-reveal-in");
-  const showAll = () => { reveal.style.transform = "none"; revealIn.style.transform = "none"; };
+  const showAll = () => { reveal.style.transform = "none"; revealIn.style.transform = "none"; revealVTrail(); };
   const done = () => { showAll(); dot.classList.remove("on"); };
-  // No dot when motion is reduced, on phones where the trail is hidden, or without Web Animations: just colour it.
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || getComputedStyle(path.ownerSVGElement).display === "none" || !dot.animate) return done();
+  // No dot when motion is reduced or without Web Animations: just colour it.
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !dot.animate) return done();
+  const timing = { duration: RUN_MS, easing: "linear", fill: "forwards" };
+
+  if (PHONE.matches) {
+    // Phones: the dot runs down the winding trail and the colour follows it (the line's dash shrinks away).
+    const drawn = drawVTrail(), line = $("gd-vline");
+    if (!drawn) return done();
+    const total = line.getTotalLength(), m = map.getBoundingClientRect(), b = $("gd-stops").getBoundingClientRect();
+    const ox = b.left - m.left - map.clientLeft, oy = b.top - m.top - map.clientTop;
+    const dotFrames = [], lineFrames = [];
+    for (let k = 0; k <= KEYS; k++) {
+      const at = ease(k / KEYS) * total, pt = line.getPointAtLength(at);
+      dotFrames.push({ transform: `translate3d(${pt.x + ox}px, ${pt.y + oy}px, 0)` });
+      lineFrames.push({ strokeDashoffset: total - at });
+    }
+    // How far along the trail each circle is: the length of the path up to it.
+    const probe = document.createElementNS(NS, "path");
+    vtrail.append(probe);
+    const reach = drawn.pts.map((pt, i) => {
+      probe.setAttribute("d", `M ${drawn.pts[0][0]} ${drawn.pts[0][1]}${drawn.segs.slice(0, i).join("")}`);
+      return uneased(i ? probe.getTotalLength() / total : 0) * RUN_MS;
+    });
+    probe.remove();
+    dot.style.transform = dotFrames[0].transform;
+    dot.classList.add("on");
+    const runs = [dot.animate(dotFrames, timing), line.animate(lineFrames, timing)];
+    pulseCircles(reach, runs[0]);
+    let ended = false;
+    const end = () => {
+      if (ended) return;
+      ended = true;
+      revealVTrail();
+      runs[1].cancel();
+      setTimeout(() => { dot.classList.remove("on"); }, 250);
+    };
+    Promise.all(runs.map((a) => a.finished)).then(end).catch(done);
+    // Backstop: a page that isn't being drawn (a background tab) can hold back the "finished" signal; colour it anyway.
+    setTimeout(end, RUN_MS + 800);
+    return;
+  }
 
   // One set of keyframes for the dot and for the colour's leading edge, so the two can't drift apart. Everything
   // animated is a transform, which the browser runs on its own, away from the page's other work.
@@ -242,21 +347,12 @@ function runTrail() {
     const best = xs.reduce((b, x, k) => (Math.abs(x - target) < Math.abs(xs[b] - target) ? k : b), 0);
     return (best / KEYS) * RUN_MS;
   });
-  const timing = { duration: RUN_MS, easing: "linear", fill: "forwards" };
   dot.style.transform = dotFrames[0].transform;  // At the start of the trail as it fades in.
   dot.classList.add("on");
   const runs = [dot.animate(dotFrames, timing), reveal.animate(outFrames, timing), revealIn.animate(inFrames, timing)];
   // Each circle's pulse is part of the same run: started together, delayed to the moment the dot arrives, so it
-  // can't fall behind the way a timer could. Each pulse peaks exactly as the dot is over the circle's centre.
-  const PULSE_MS = 650, PEAK = .35;
-  const pulses = stops.flatMap((stop, i) => {
-    const pin = stop.querySelector(".gd-pin"), at = { delay: Math.max(0, reach[i] - PULSE_MS * PEAK), easing: "linear" };
-    const list = [pin.animate([{ transform: "scale(1)", easing: "ease-out" }, { transform: "scale(1.16)", offset: PEAK, easing: "ease-in-out" }, { transform: "scale(1)" }], { ...at, duration: PULSE_MS })];
-    try { list.push(pin.animate([{ opacity: .9, transform: "scale(1)" }, { opacity: 0, transform: "scale(1.75)" }], { ...at, duration: 800, pseudoElement: "::after" })); }
-    catch { /* No pseudo-element animations in this browser: the scale alone. */ }
-    return list;
-  });
-  runs[0].ready.then(() => { for (const a of pulses) a.startTime = runs[0].startTime; });  // One shared clock.
+  // can't fall behind the way a timer could.
+  pulseCircles(reach, runs[0]);
   Promise.all(runs.map((a) => a.finished)).then(() => {
     showAll();
     runs[1].cancel(); runs[2].cancel();
@@ -278,7 +374,7 @@ function startTrailWhenVisible() {
   setTimeout(() => {
     if (trailStarted) return;
     trailStarted = true; watch.disconnect();
-    $("gd-reveal").style.transform = "none"; $("gd-reveal-in").style.transform = "none";
+    $("gd-reveal").style.transform = "none"; $("gd-reveal-in").style.transform = "none"; revealVTrail();
   }, 6000);
 }
 Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 1500))])
@@ -290,20 +386,12 @@ Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => set
 const EXTENSION_URL = "";
 
 const extDialog = $("extension");
-// Once it's in the store, one "Add to Chrome" button replaces the by-hand install steps.
-if (EXTENSION_URL) { $("gd-ext-install").href = EXTENSION_URL; $("gd-ext-install").hidden = false; $("gd-install").hidden = true; }
-// Websites can't open chrome://extensions, so step 2 offers to copy the address instead.
-$("gd-ext-copy").addEventListener("click", async (e) => {
-  const button = e.currentTarget, address = $("gd-ext-addr").textContent;
-  try {
-    await navigator.clipboard.writeText(address);
-    button.textContent = "Copied ✓";
-  } catch {
-    getSelection().selectAllChildren($("gd-ext-addr"));  // Clipboard blocked: select it so Ctrl+C works.
-    button.textContent = "Press Ctrl+C";
-  }
-  setTimeout(() => { button.textContent = "Copy"; }, 2000);
-});
+// Once it's in the store, the "Add to Chrome" button replaces the "Coming soon" note.
+if (EXTENSION_URL) {
+  $("gd-ext-install").href = EXTENSION_URL;
+  $("gd-ext-install").hidden = false;
+  $("gd-ext-soon").hidden = true;
+}
 function openExtension() {
   if (!extDialog.open) extDialog.showModal();
 }
