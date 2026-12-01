@@ -66,8 +66,13 @@ function row(r, auth) {
 
 async function render() {
   const [requests, { auth }] = await Promise.all([listRequests(), chrome.storage.local.get("auth")]);
-  if (!requests.length) {
+  if (auth && !auth.open && !requests.length) {
     list.replaceChildren(el("li", { class: "empty" }, "No requests yet. Use a privacy-right button on the Inkwell card, then confirm when you have sent your request to track it here."));
+    return;
+  }
+  if (!auth || auth.open) {
+    list.replaceChildren(el("li", { class: "empty" }, "Sign in to view your requests and privacy action steps.",
+      el("button", { class: "btn", onclick: async () => { await chrome.runtime.sendMessage({ type: "connect-start", mode: "signup" }); } }, "Sign up free")));
     return;
   }
   const order = (r) => (r.status === "done" ? 2 : r.dueAt < Date.now() ? 0 : 1);
