@@ -161,7 +161,7 @@ function renderExposure() {
   const line = !total ? "None of the 8 key questions has an answer worth flagging."
     : fixed ? `Down from ${total} to ${left}. ${left ? "Keep going: each fix lowers it." : "Nothing left to fix."}`
     : `${plural(total, "answer")} worth knowing. Limit them and this number goes down.`;
-  const word = { red: "Worth knowing", fixed: "You limited it", yellow: "Not clearly answered", green: "In your favour" };
+  const word = { red: "Needs attention", fixed: "You limited it", yellow: "Unclear", green: "In your favor" };
   return el("div", { class: "exposure", role: "group", "aria-label": `Your exposure: ${left} of ${cells.length}` },
     el("div", { class: "exp-num" }, el("p", { class: "exp-k" }, "Your exposure"),
       el("p", { class: "exp-big" }, String(left), el("small", {}, ` of ${cells.length}`))),
@@ -213,7 +213,7 @@ export function renderDecision() {
     shown.length ? el("p", { class: "fine" }, "Tap a line to see the exact sentence from the policy.") : null,
     summary ? el("details", { class: "more-info", open: state.moreOpen, ontoggle: (e) => { state.moreOpen = e.target.open; } }, el("summary", {}, `Also: ${summary}`),
       others.length ? el("p", { class: "fine" }, el("strong", {}, "You didn't pick: "), others.map((c) => c.title.toLowerCase()).join(", "), ".") : null,
-      unclear.length ? el("p", { class: "fine" }, el("strong", {}, "Not clearly answered: "), unclear.map((c) => (PRIORITY_LABEL[c.id] || c.title).toLowerCase()).join(", "), ".") : null) : null,
+      unclear.length ? el("p", { class: "fine" }, el("strong", {}, "Unclear: "), unclear.map((c) => (PRIORITY_LABEL[c.id] || c.title).toLowerCase()).join(", "), ".") : null) : null,
     renderMap(),
     state.decision ? renderDecided(state.decision) : renderChoices(shown),
     renderSaveRow());

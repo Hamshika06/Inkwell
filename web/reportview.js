@@ -130,14 +130,14 @@ function overview() {
   const count = (k) => cells.filter((c) => c.kind === k).length;
   const left = count("red"), fixed = count("fixed"), total = left + fixed;
   const fx = fixables(), next = nextFix(), mins = minutesLeft(r.concerns || []);
-  const word = { red: "Worth knowing", fixed: "You limited it", yellow: "Not clearly answered", green: "In your favour" };
+  const word = { red: "Needs attention", fixed: "You limited it", yellow: "Unclear", green: "In your favor" };
   const byId = Object.fromEntries(r.checks.map((c) => [c.id, c]));
   const proofRow = (check, cls, extra) => el("button", { type: "button", class: `ov-row ${cls}`, onclick: () => setTab("proof", { proofPick: check.id, proofCite: 0 }) },
     el("span", { class: `dot d-${cls}`, "aria-hidden": "true" }), el("span", { class: "ov-row-t" }, check.title), extra || null);
 
   const exposure = el("section", { class: "card tile tile-exposure", "aria-label": `Your exposure: ${left} of ${cells.length}` },
     el("h4", {}, "Your exposure"),
-    el("div", { class: "tile-big" }, el("b", {}, String(left)), el("span", {}, `of ${cells.length} answers worth knowing`)),
+    el("div", { class: "tile-big" }, el("b", {}, String(left)), el("span", {}, `of ${cells.length} privacy concerns identified`)),
     el("div", { class: "exp-cells", "aria-hidden": "true" }, cells.map((c) => el("i", { class: c.kind, title: `${c.title}: ${word[c.kind].toLowerCase()}` }))),
     el("p", { class: "tile-legend" }, ["red", "fixed", "yellow", "green"].filter((k) => count(k)).map((k) => el("span", {}, el("b", { class: `dot d-${k}` }), `${count(k)} ${word[k].toLowerCase()}`))),
     el("p", { class: "tile-fine" }, fixed ? el("span", { class: "win" }, `Down from ${total} to ${left}. `) : null,
@@ -167,7 +167,7 @@ function overview() {
   }
 
   const red = r.checks.filter((c) => c.tone === "bad");
-  const worth = el("section", { class: "card tile" }, el("h4", {}, "Worth knowing"),
+  const worth = el("section", { class: "card tile" }, el("h4", {}, "Risky practices"),
     red.length ? red.map((c) => {
       const con = (r.concerns || []).find((k) => k.id === c.id);
       const lim = con && isLimited(con);
@@ -188,9 +188,9 @@ function overview() {
   }
   const yellow = r.checks.filter((c) => c.tone === "unknown"), green = r.checks.filter((c) => c.tone === "good");
   const also = el("section", { class: "card tile" },
-    el("h4", {}, "Not clearly answered"),
+    el("h4", {}, "Unclear"),
     yellow.length ? yellow.map((c) => proofRow(c, "yellow")) : el("p", { class: "tile-fine" }, "Every question is answered."),
-    green.length ? [el("h4", { class: "tile-h-gap" }, "In your favour"), ...green.map((c) => proofRow(c, "green", el("span", { class: "ov-tag" }, c.label)))] : null);
+    green.length ? [el("h4", { class: "tile-h-gap" }, "In your favor"), ...green.map((c) => proofRow(c, "green", el("span", { class: "ov-tag" }, c.label)))] : null);
 
   return el("div", { class: "ov" },
     renderChanges(), renderFocus(),

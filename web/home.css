@@ -167,10 +167,26 @@ main:has(> .hero) { overflow-x: clip; }
 .plan.featured { border: 2px solid var(--brand); box-shadow: 0 24px 50px -24px color-mix(in srgb, var(--brand) 60%, transparent); transform: translateY(-8px); }
 .ribbon { position: absolute; top: -13px; left: 28px; padding: 4px 12px; border-radius: 999px; background: var(--brand); color: var(--on-brand); font-size: 12px; font-weight: 600; }
 
-/* About, privacy */
-.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; max-width: 1160px; margin: 0 auto; }
-.two-col h2 { font-size: clamp(24px, 2.6vw, 32px); }
-.two-col p { color: var(--text-2); font-size: 16px; }
+/* About: the team */
+.team { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 56px; align-items: start; max-width: 1160px; margin: 0 auto; }
+.team h2 { margin: 0 0 12px; font-size: clamp(26px, 2.8vw, 34px); }
+.team-intro p:not(.kicker) { margin: 0 0 14px; max-width: 460px; color: var(--text-2); font-size: 16px; line-height: 1.6; }
+.team-intro strong { color: var(--text); font-weight: 600; }
+.crew { list-style: none; margin: 0; padding: 0; }
+.crew li { display: flex; gap: 18px; align-items: center; padding: 18px 0; border-top: 1px solid var(--border); }
+.crew li:last-child { border-bottom: 1px solid var(--border); }
+.crew img { width: 64px; height: 64px; flex: none; border-radius: 12px; object-fit: cover; border: 1px solid var(--border-strong); background: var(--surface-2); }
+.crew-meta { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 6px 16px; flex-wrap: wrap; }
+.crew-name { margin: 0 0 4px; font: 600 19px/1.25 var(--font-display); }
+.crew-gh { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font: 13.5px var(--font-mono); text-decoration: none; }
+.crew-gh:hover { color: var(--text); text-decoration: underline; }
+.crew-gh svg { width: 15px; height: 15px; fill: currentColor; }
+.crew-course { margin: 0; color: var(--text-3); font-size: 14px; line-height: 1.5; text-align: right; }
+.crew-course span { display: block; font-size: 13px; }
+@media (max-width: 560px) { .crew-course { text-align: left; } }
+
+/* Privacy promise, inside the FAQ */
+.faq-list .promise { margin: 0; padding: 0 20px 18px; }
 .promise { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .promise li { padding-left: 26px; position: relative; color: var(--text-2); }
 .promise li::before { content: "🔒"; position: absolute; left: 0; font-size: 14px; }
@@ -217,7 +233,7 @@ main:has(> .hero) { overflow-x: clip; }
   .steps li:not(:last-child)::after { display: none; }
   .check-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .plan.featured { transform: none; }
-  .two-col { grid-template-columns: 1fr; gap: 32px; }
+  .team { grid-template-columns: 1fr; gap: 32px; }
 }
 @media (max-width: 560px) {
   .section { padding: 64px 16px; }

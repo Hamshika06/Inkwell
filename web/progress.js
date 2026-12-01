@@ -42,11 +42,57 @@ export function inkLine(box, labels, { big = false } = {}) {
   const caption = document.createElement("p");
   caption.className = "ink-caption";
   caption.setAttribute("role", "status");
-  // The inkwell: fills with ink as each real step finishes; a drop falls in when the report is ready.
+  // The inkwell: uncapped while the pen moves, drops of ink fall in and the level rises with the line;
+  // the cap goes back on when the report is ready.
   const well = inkwell(big);
+  well.classList.add("open");
   root.append(well, art, caption);
   box.replaceChildren(root);
   const fill = (f) => well.style.setProperty("--level", f);
+  const wellSvg = well.querySelector("svg"), shine = well.querySelector(".iw-highlight"), inside = well.querySelector(".iw-inside");
+  let dropTimer = 0;
+  const gone = (node) => () => node.remove();
+  const at = (x, y, sx = 1, sy = sx) => `translate(${x}px, ${y}px) scale(${sx}, ${sy})`;
+  /** One drop: forms above the neck, stretches as it falls, and splashes on the ink's surface. */
+  function drop() {
+    // The ink box (y 36 to 124) is shifted down by (1 - level) of its height, so this is where the ink's top sits.
+    const surface = Math.min(116, 36 + (1 - pos) * 88);
+    const d = svg("g", { class: "iw-fall" });
+    d.append(svg("path", { d: "M0 -9.5 C1.6 -5.6 5.2 -2.4 5.2 1.6 A5.2 5.2 0 0 1 -5.2 1.6 C-5.2 -2.4 -1.6 -5.6 0 -9.5Z",
+      fill: `url(#iw-dg${big ? "-b" : ""})`, class: "iw-fall-body" }),
+      svg("ellipse", { cx: -1.9, cy: 0.6, rx: 1.15, ry: 2.1, transform: "rotate(-18 -1.9 0.6)", class: "iw-shine" }),
+      svg("circle", { cx: 1.8, cy: 3.4, r: 0.55, class: "iw-shine dim" }));
+    wellSvg.insertBefore(d, shine);  // In front of the neck, behind the glass's highlight.
+    d.animate([
+      { transform: at(60, -4, 0.15), opacity: 0 },
+      { transform: at(60, 2, 0.55, 0.6), opacity: 1, offset: 0.28 },          // Swells as it forms.
+      { transform: at(60, 4, 0.6, 0.68), opacity: 1, offset: 0.4, easing: "cubic-bezier(.55, 0, 1, .45)" },  // Lets go.
+      { transform: at(60, surface - 5.5, 0.82, 1.25), opacity: 1 },           // Stretched by the fall.
+    ], { duration: 760, fill: "forwards" }).finished.then(() => { d.remove(); splash(Math.min(116, 36 + (1 - pos) * 88)); }, gone(d));  // Where the ink is now.
+  }
+  function splash(y) {
+    const pieces = [];
+    const crown = svg("path", { d: `M56.8 ${y} Q60 ${y - 9} 63.2 ${y} Z`, class: "iw-splash" });
+    crown.style.transformOrigin = `60px ${y}px`;
+    pieces.push([crown, [{ transform: "scaleY(0)" }, { transform: "scaleY(1)", offset: 0.35 }, { transform: "scaleY(0)" }], 380]);
+    for (const [dx, dy, r] of [[-5.5, -5, 1.6], [5.5, -5.5, 1.5], [-9, -2, 1.15], [9, -2.5, 1.2], [0, -8.5, 1.3]]) {
+      const bit = svg("circle", { cx: 60, cy: y, r, class: "iw-splash" });
+      pieces.push([bit, [{ transform: "translate(0px, 0px) scale(.4)", opacity: 1 },
+        { transform: `translate(${dx}px, ${dy}px) scale(1)`, opacity: 1, offset: 0.45, easing: "ease-in" },
+        { transform: `translate(${dx * 1.35}px, 1px) scale(.6)`, opacity: 0 }], 520]);
+    }
+    for (const [r, o, ms] of [[8, 0.8, 520], [15, 0.4, 680]]) {
+      const ring = svg("ellipse", { cx: 60, cy: y, rx: r, ry: r * 0.2, class: "iw-ripple" });
+      ring.style.transformOrigin = `60px ${y}px`;
+      pieces.push([ring, [{ transform: "scale(.15)", opacity: o }, { transform: "scale(1)", opacity: 0 }], ms]);
+    }
+    for (const [node, frames, duration] of pieces) {
+      inside.append(node);
+      node.animate(frames, { duration, easing: "cubic-bezier(.2, .7, .3, 1)", fill: "forwards" }).finished.then(gone(node), gone(node));
+    }
+  }
+  const startDrops = () => { if (!dropTimer && !reduced()) { drop(); dropTimer = setInterval(drop, 640); } };
+  const stopDrops = () => { clearInterval(dropTimer); dropTimer = 0; };
 
   let pos = 0, from = 0, to = STOPS[1] - 0.04, started = performance.now(), expected = 1500, current = -1, frame = 0, finished = false;
 
@@ -80,13 +126,14 @@ export function inkLine(box, labels, { big = false } = {}) {
     expected = expectedMs;
     started = performance.now();
     if (reduced()) { pos = from; paint(); return; }
+    startDrops();
     if (!frame) frame = requestAnimationFrame(tick);
   }
 
   /** Draws to the end and settles. Resolves when the line has finished, so the results can fade in after it. */
   async function finish(text) {
     current = 3;
-    well.classList.add("full");
+    stopDrops();
     cancelAnimationFrame(frame); frame = 0;
     if (!reduced()) {
       const start = pos, t0 = performance.now(), ms = 450;
@@ -101,12 +148,13 @@ export function inkLine(box, labels, { big = false } = {}) {
       });
     }
     pos = 1; finished = true; paint();
+    well.classList.remove("open");  // Full: the cap goes back on.
     caption.replaceChildren();
     caption.append(Object.assign(document.createElement("strong"), { textContent: "Done. " }), text);
     await wait(350);
   }
 
-  function fail() { cancelAnimationFrame(frame); frame = 0; finished = true; root.remove(); }
+  function fail() { stopDrops(); cancelAnimationFrame(frame); frame = 0; finished = true; root.remove(); }
 
   paint();
   return { stage, finish, fail, wait };
@@ -118,14 +166,15 @@ export function inkwell(big = false) {
   box.className = `inkwell${big ? " big" : ""}`;
   box.setAttribute("aria-hidden", "true");
   box.innerHTML = `<svg viewBox="0 0 120 130"><defs><clipPath id="iw-clip${big ? "-b" : ""}"><path d="M20 52 Q20 40 36 38 L84 38 Q100 40 100 52 L100 108 Q100 120 88 120 L32 120 Q20 120 20 108 Z"/></clipPath>
-<linearGradient id="iw-glass${big ? "-b" : ""}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="#f0f0f0" stop-opacity=".25"/><stop offset="1" stop-color="#d6d6d6" stop-opacity=".75"/></linearGradient>
-<linearGradient id="iw-ink${big ? "-b" : ""}" x1="0" x2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset=".55" stop-color="#0a0a0a"/><stop offset="1" stop-color="#000000"/></linearGradient></defs>
+<linearGradient id="iw-glass${big ? "-b" : ""}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#f0f0f0" stop-opacity=".08"/><stop offset="1" stop-color="#d6d6d6" stop-opacity=".4"/></linearGradient>
+<linearGradient id="iw-ink${big ? "-b" : ""}" x1="0" x2="1"><stop offset="0" class="iw-ink-a"/><stop offset=".55" class="iw-ink-b"/><stop offset="1" class="iw-ink-c"/></linearGradient>
+<radialGradient id="iw-dg${big ? "-b" : ""}" cx=".38" cy=".62" r=".75"><stop offset="0" stop-color="#3d3d3d"/><stop offset=".55" stop-color="#111"/><stop offset="1" stop-color="#000"/></radialGradient></defs>
 <ellipse cx="60" cy="123" rx="46" ry="6" class="iw-shadow"/>
-<g clip-path="url(#iw-clip${big ? "-b" : ""})"><g class="iw-ink"><rect x="14" y="36" width="92" height="88" fill="url(#iw-ink${big ? "-b" : ""})"/><ellipse cx="60" cy="36" rx="42" ry="5" fill="#3a3a3a"/></g></g>
+<g clip-path="url(#iw-clip${big ? "-b" : ""})" class="iw-inside"><rect x="14" y="30" width="92" height="96" class="iw-empty"/><g class="iw-ink"><rect x="14" y="36" width="92" height="88" fill="url(#iw-ink${big ? "-b" : ""})"/><ellipse cx="60" cy="36" rx="42" ry="5" class="iw-surface"/></g></g>
 <path d="M20 52 Q20 40 36 38 L84 38 Q100 40 100 52 L100 108 Q100 120 88 120 L32 120 Q20 120 20 108 Z" fill="url(#iw-glass${big ? "-b" : ""})" class="iw-glass"/>
 <rect x="44" y="22" width="32" height="17" rx="4" class="iw-neck"/><rect x="41" y="18" width="38" height="7" rx="3" class="iw-cap"/>
-<path d="M30 56 Q31 82 30 108" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6" fill="none"/>
-<path class="iw-drop" d="M60 0 Q54 9 60 16 Q66 9 60 0Z" fill="#0a0a0a"/></svg>`;
+<path class="iw-highlight" d="M30 56 Q31 82 30 108" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6" fill="none"/>
+<path class="iw-drop" d="M60 0 Q54 9 60 16 Q66 9 60 0Z"/></svg>`;
   return box;
 }
 

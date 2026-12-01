@@ -324,9 +324,9 @@ function cardView() {
       `your browser is already telling ${site} not to (Global Privacy Control). Companies must follow it in California and several other US states; elsewhere it may be ignored.`,
       S.result.gpcMentioned ? ` ${site}'s policy mentions this signal.` : "")));
   }
-  if (red.length) nodes.push(group("red", "Risky Practices", red.map((c) => redLine(c, concern[c.id] || c.title))));
-  if (yellow.length) nodes.push(group("yel", "Not clearly answered", yellow.map((c) => line(c, c.title, el("small", {}, c.label)))));
-  if (green.length) nodes.push(group("grn", "In your favour · rights you can use", green.map(rightLine)));
+  if (red.length) nodes.push(group("red", "Risky practices", red.map((c) => redLine(c, concern[c.id] || c.title))));
+  if (yellow.length) nodes.push(group("yel", "Unclear", yellow.map((c) => line(c, c.title, el("small", {}, c.label)))));
+  if (green.length) nodes.push(group("grn", "In your favor · rights you can use", green.map(rightLine)));
   nodes.push(
     el("p", { class: "status", id: "status", role: "status" }),
     S.result.flows?.recipients?.length ? mapBlock() : null,
@@ -592,8 +592,8 @@ function policyBar() {
   const checks = S.result.report.checks.filter((c) => c.id !== "access");
   const count = checks.filter((c) => c.tone === "bad").length;
   const order = { bad: 0, good: 2 };
-  return el("section", { class: "summary-card policy-bar", "aria-label": `${count} out of ${checks.length} risky practices` },
-    el("p", { class: "policy-bar-count" }, el("b", {}, String(count)), ` out of ${checks.length} risky practices`),
+  return el("section", { class: "summary-card policy-bar", "aria-label": `${count} of ${checks.length} privacy concerns identified` },
+    el("p", { class: "policy-bar-count" }, el("b", {}, String(count)), ` of ${checks.length} privacy concerns identified`),
     el("div", { class: "answer-strip", "aria-hidden": "true" },
       [...checks].sort((a, b) => (order[a.tone] ?? 1) - (order[b.tone] ?? 1)).map((c) =>
         el("i", { class: c.tone === "bad" ? "red" : c.tone === "good" ? "grn" : "yel", title: c.title }))));

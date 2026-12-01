@@ -76,3 +76,11 @@ async function account() {
 
 nav(); rotate(); reveal(); demo(); account();
 $("hero-bm-slot")?.replaceWith(bookmarkButton({ cls: "bm-sm" }));
+
+// Links to #privacy (footer, login page, app) land on the privacy promise inside the FAQ: open it.
+function openHashDetails() {
+  const el = location.hash && document.getElementById(location.hash.slice(1));
+  if (el && el.tagName === "DETAILS") { el.open = true; el.classList.add("in"); el.scrollIntoView({ block: "start" }); }
+}
+openHashDetails();
+window.addEventListener("hashchange", openHashDetails);

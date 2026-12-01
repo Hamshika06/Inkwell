@@ -40,7 +40,7 @@ const TOURS = {
     { target: ".rv-tabs", title: "Five tabs",
       text: "Overview is the summary. Fix lists what you can change. Proof shows the sentences. Map shows who gets your data. Full policy is the whole text." },
     { target: ".tile-exposure", before: () => click("#rtab-overview"), title: "Your exposure",
-      text: "How many of the 8 answers are worth knowing about. Red is worth knowing, yellow means the policy isn't clear, green is in your favour. It goes down as you fix things." },
+      text: "How many of the 8 answers are worth knowing about. Red needs attention, yellow is unclear, green is in your favor. It goes down as you fix things." },
     { target: ".tile-next", before: () => click("#rtab-overview"), title: "What to do first",
       text: "The quickest change you can make, and roughly how long it takes. The button opens its steps." },
     { target: ".fix-layout", before: () => click("#rtab-fix"), title: "The Fix tab",
