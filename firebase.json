@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "inkwell-tkec",
     "public": "web",
     "ignore": [
       "firebase.json",

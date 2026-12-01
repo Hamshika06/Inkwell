@@ -5,9 +5,12 @@ import numpy as np
 
 class Predictor:
     """Scores paragraphs with a run folder: run.json, labels.json, thresholds.json and the weights.
-    labels are the run's own classes (the ten OPP-115 categories, or the five combined classes)."""
-    def __init__(self, path):
+    labels are the run's own classes (the ten OPP-115 categories, or the five combined classes).
+    weights: an optional separate folder holding model/ and tokenizer/ (for example a read-only Cloud Storage
+    mount); by default they sit in the run folder itself."""
+    def __init__(self, path, weights=None):
         self.path=Path(path); self.run=json.loads((self.path/"run.json").read_text())
+        self.weights=Path(weights) if weights else self.path
         self.labels=json.loads((self.path/"labels.json").read_text())
         self.thresholds=np.array([json.loads((self.path/"thresholds.json").read_text())[c] for c in self.labels])
         # "sigmoid": thresholds were tuned on probabilities, so scores are sigmoid(logit) rather than logits.
@@ -17,8 +20,8 @@ class Predictor:
         else:
             import torch
             from transformers import AutoTokenizer, AutoModelForSequenceClassification
-            self.torch=torch; self.tokenizer=AutoTokenizer.from_pretrained(self.path/"tokenizer")
-            self.model=AutoModelForSequenceClassification.from_pretrained(self.path/"model").eval()
+            self.torch=torch; self.tokenizer=AutoTokenizer.from_pretrained(self.weights/"tokenizer")
+            self.model=AutoModelForSequenceClassification.from_pretrained(self.weights/"model").eval()
             assert self.model.config.num_labels==len(self.labels), (self.model.config.num_labels, self.labels)
 
     def scores(self, texts):

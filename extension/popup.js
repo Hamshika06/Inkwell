@@ -25,6 +25,7 @@ const show = (...nodes) => { root.replaceChildren(...nodes); root.scrollTop = 0;
 const msg = (type, extra = {}) => chrome.runtime.sendMessage({ type, ...extra });
 const link = (text, href) => el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
 const openTab = (url) => chrome.tabs.create({ url });
+const signedIn = () => !!S.auth && !S.auth.open;
 const resultKey = () => `result:${new URL(S.tab.url).origin}`;
 
 function setStatus(text, kind = "") {
@@ -51,7 +52,7 @@ async function runInPage(func, args = []) {
 
 async function api(path, body, timeoutMs = 90000) {
   const headers = { "Content-Type": "application/json" };
-  if (S.config?.enabled && !S.guest) {
+  if (S.config?.enabled && signedIn()) {
     const token = await msg("token");
     if (!token?.ok || !token.value) throw Object.assign(new Error("Please sign in again."), { signedOut: true });
     headers.Authorization = `Bearer ${token.value}`;
@@ -132,7 +133,6 @@ async function init() {
   }
   S.auth = (await chrome.storage.local.get("auth")).auth || null;
   updateAccount();
-  if (S.config.enabled && (!S.auth || S.auth.open) && !(S.config.guest && S.guest)) return signedOutView();
   if (!/^https?:/i.test(S.tab?.url || "")) {
     return show(el("div", { class: "pad" }, el("p", { class: "lead" }, "Open a website first"),
       el("p", {}, "Go to a site you're about to sign up for, then click the Inkwell icon again.")));
@@ -148,10 +148,10 @@ async function init() {
 function signedOutView() {
   show(el("div", { class: "pad" },
     el("p", { class: "lead" }, "You’re signed out"),
-    el("p", {}, "Sign in on the Inkwell website to connect your account here too."),
+    el("p", {}, "Create a free account or sign in to see the detailed answers and privacy action steps."),
     el("button", { class: "btn", onclick: () => connect("signup") }, "Sign up free"),
     el("button", { class: "btn ghost", onclick: () => connect("signin") }, "I already have an account"),
-    S.config?.guest ? el("button", { class: "btn ghost", onclick: () => { S.guest = true; init(); } }, "Use without an account") : null,
+    el("button", { class: "btn ghost", onclick: () => S.result ? summaryView() : homeView() }, S.result ? "Back to summary" : "Check a policy without an account"),
     el("p", { class: "fine" }, "We’ll bring you back to this page.")));
 }
 
@@ -204,7 +204,7 @@ function homeView() {
 }
 
 function tipsBlock() {
-  if (!S.settings.tips || !S.scan) return null;
+  if (!signedIn() || !S.settings.tips || !S.scan) return null;
   const site = siteName();
   const tips = S.scan.tips || [];
   const items = [];
@@ -241,8 +241,8 @@ async function checkThisPage() {
   if (button) button.disabled = true;
   setStatus("Checking what it says…", "busy");
   try {
-    const { report, fixes } = await api("/report", { text: S.page.text, url: S.page.url, links: S.page.links });
-    await showResult({ text: S.page.text, url: S.page.url, site: siteName(), fixes }, report);
+    const data = await api(signedIn() ? "/report" : "/summary", { text: S.page.text, url: S.page.url, links: S.page.links });
+    await showResult({ text: S.page.text, url: S.page.url, site: siteName(), fixes: data.fixes }, data.report || data.summary, !data.report);
   } catch (error) {
     if (error.signedOut) return signedOutView();
     setStatus(error.message, "error");
@@ -266,8 +266,8 @@ async function check(url) {
     }
     if (page.status !== "ok") throw new Error("That page doesn't look like a privacy policy. Paste the policy's own link.");
     setStatus("Checking what it says…", "busy");
-    const { report } = await api("/report", { text: page.text, url: page.url, links: page.links || [] });
-    await showResult(page, report);
+    const data = await api(signedIn() ? "/report" : "/summary", { text: page.text, url: page.url, links: page.links || [] });
+    await showResult(page, data.report || data.summary, !data.report);
   } catch (error) {
     if (error.signedOut) return signedOutView();
     setStatus(error.message, "error");
@@ -275,14 +275,14 @@ async function check(url) {
   }
 }
 
-async function showResult(page, report) {
+async function showResult(page, report, summaryOnly = false) {
   // Persist the report, never the full policy text. Access is shown only with an exact supporting sentence.
-  const access = accessCheck(page.text);
+  const access = !summaryOnly && accessCheck(page.text);
   if (access && !report.checks.some((c) => c.id === "access")) report.checks.push(access);
   const previous = (await chrome.storage.local.get(resultKey()))[resultKey()];
   const fingerprint = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(page.text))), (v) => v.toString(16).padStart(2, "0")).join("");
-  const flows = readDataFlows(page.text.split(/\n[ \t]*\n/).map((text, id) => ({ id, text })));
-  S.result = { url: page.url, site: page.site || siteName(), fixes: page.fixes || [], report, flows, gpcMentioned: GPC_WORDS.test(page.text), at: Date.now(), fingerprint, changed: previous ? previous.fingerprint !== fingerprint : null };
+  const flows = summaryOnly ? null : readDataFlows(page.text.split(/\n[ \t]*\n/).map((text, id) => ({ id, text })));
+  S.result = { url: page.url, site: page.site || siteName(), fixes: summaryOnly ? [] : page.fixes || [], report, flows, summaryOnly, gpcMentioned: GPC_WORDS.test(page.text), at: Date.now(), fingerprint, changed: previous ? previous.fingerprint !== fingerprint : null };
   await chrome.storage.local.set({ [resultKey()]: S.result });
   const stored = await chrome.storage.local.get(null);
   const older = Object.keys(stored).filter((key) => key.startsWith("result:")).sort((a, b) => stored[b].at - stored[a].at).slice(30);
@@ -303,6 +303,8 @@ function cantReadLink(url) {
 /* ---------- The card ---------- */
 
 function cardView() {
+  if (!signedIn()) return signedOutView();
+  if (S.result?.summaryOnly) return summaryView();
   const { report, site } = S.result;
   const concern = Object.fromEntries((report.concerns || []).map((c) => [c.id, c.title]));
   const red = [], yellow = [], green = [], handled = [];
@@ -465,6 +467,7 @@ function fixFor(c) {
 /* ---------- One-click fixes ---------- */
 
 async function turnOnGpc() {
+  if (!signedIn()) return signedOutView();
   // Chrome may close the popup while it asks; the background worker then finishes the job (see "pending").
   chrome.storage.session.set({ pending: { gpc: true } });
   const allowed = await chrome.permissions.request({ origins: ["<all_urls>"] });
@@ -480,6 +483,7 @@ function resetSwitches() {
 }
 
 async function blockLocation(button) {
+  if (!signedIn()) return signedOutView();
   const origin = new URL(S.tab.url).origin;
   chrome.storage.session.set({ pending: { block: origin } });
   const allowed = await chrome.permissions.request({ permissions: ["contentSettings"] });
@@ -492,6 +496,7 @@ async function blockLocation(button) {
 /* ---------- ✉ Request: written for you, deadline tracked ---------- */
 
 function requestView(kind, to) {
+  if (!signedIn()) return signedOutView();
   const site = S.result.site;
   const draft = TEMPLATES[kind].make(site, S.auth?.name || "[your name]", S.auth?.email || "[the email on your account]");
   const text = el("textarea", { class: "mail", rows: "9", "aria-label": "The email" });
@@ -553,10 +558,23 @@ function summaryView() {
       el("b", {}, `${bad.length} risky practice${bad.length === 1 ? "" : "s"}`),
       el("p", { class: "fine" }, bad.length ? (bad[0].title + (bad.length > 1 ? `, plus ${bad.length - 1} more.` : ".")) : "See the answers and supporting policy sentences.")),
     tipsBlock(),
-    el("button", { class: "btn", onclick: cardView }, `See all ${report.checks.length} answers →`),
+    signedIn() ? el("button", { class: "btn", onclick: openDetails }, `See all ${report.checks.length} answers →`)
+      : el("section", { class: "summary-card" },
+        el("b", {}, "Turn this summary into action"),
+        el("p", { class: "fine" }, "Create a free account to see all answers, deletion and opt-out steps, and track your requests."),
+        el("button", { class: "btn", onclick: () => connect("signup") }, "Sign up free to see the next steps"),
+        el("button", { class: "linklike small-link", onclick: () => connect("signin") }, "Already have an account? Sign in")),
     el("button", { class: "linklike small-link", onclick: () => S.page?.isPolicy && samePage(S.result.url, S.page.url) ? checkThisPage() : check(S.result.url) }, "Check policy again"),
     el("p", { class: "fine" }, "Saved results may be out of date. Check again to compare the policy."),
     el("p", { class: "status", id: "status", role: "status" })));
+}
+
+async function openDetails() {
+  if (!signedIn()) return signedOutView();
+  if (!S.result.summaryOnly) return cardView();
+  setStatus("Loading your detailed report…", "busy");
+  await check(S.result.url);
+  if (signedIn() && S.result && !S.result.summaryOnly) cardView();
 }
 
 /* ---------- Policy-backed rights, quickest route first ---------- */
@@ -582,6 +600,7 @@ function policyBar() {
 }
 
 async function rightsView(kind) {
+  if (!signedIn()) return signedOutView();
   S.right = kind;
   const { site, report } = S.result;
   const check = report.checks.find((c) => c.id === kind && rightFor(c));
@@ -649,6 +668,7 @@ async function rightsView(kind) {
 }
 
 async function trackRequest(kind, to, subject, after) {
+  if (!signedIn()) return signedOutView();
   const requests = await listRequests();
   const existing = requests.find((r) => r.policy === S.result.url && r.kind === kind && r.status === "waiting");
   if (!existing) {
@@ -663,7 +683,7 @@ async function trackRequest(kind, to, subject, after) {
 /* ---------- Settings ---------- */
 
 function settingsView() {
-  const back = () => (S.result ? cardView() : S.config && (!S.config.enabled || (S.auth && !S.auth.open)) && S.tab ? homeView() : init());
+  const back = () => (S.result ? signedIn() ? cardView() : summaryView() : S.config && (!S.config.enabled || (S.auth && !S.auth.open)) && S.tab ? homeView() : init());
   const toggle = (on, onchange) => el("input", { type: "checkbox", class: "switch", checked: on, onchange });
   const gpc = toggle(S.settings.gpc, async (e) => {
     if (e.target.checked) { e.target.checked = false; await turnOnGpc(); return; }
@@ -675,20 +695,20 @@ function settingsView() {
     el("option", { value: "eu", selected: S.settings.region === "eu" }, "EU or UK (1 month)"),
     el("option", { value: "other", selected: S.settings.region === "other" }, "Somewhere else (we'll use 45 days)"));
   const server = el("input", { class: "input", type: "url", value: S.settings.api });
-  const signedIn = S.auth && !S.auth.open;
+  const hasAccount = signedIn();
   show(el("div", { class: "pad" },
     el("button", { class: "linklike back", onclick: back }, "← Back"),
     el("p", { class: "tight" }, el("strong", {}, "Settings")),
-    el("label", { class: "opt" }, gpc, el("span", {}, el("b", {}, "Tell every site: don't sell or share my data"),
-      "Sends the Global Privacy Control signal to every website you visit. In California and several other US states, companies must follow it.")),
+    hasAccount ? el("label", { class: "opt" }, gpc, el("span", {}, el("b", {}, "Tell every site: don't sell or share my data"),
+      "Sends the Global Privacy Control signal to every website you visit. In California and several other US states, companies must follow it.")) : null,
     el("label", { class: "opt" }, tips, el("span", {}, el("b", {}, "Show sign-up quick wins"),
       "Points out optional fields and pre-ticked boxes on sign-up pages, only when you open Inkwell.")),
     el("label", { class: "field" }, el("b", {}, "Where you live"), el("span", { class: "fine" }, "Sets how long companies have to answer your requests."), region),
     el("button", { class: "btn ghost", onclick: () => openTab(chrome.runtime.getURL("requests.html")) }, "My requests"),
     el("button", { class: "btn ghost rate-btn", onclick: () => openTab(rateUrl(0, S.result?.site)) }, "★ Rate Inkwell"),
     el("button", { class: "linklike small-link", onclick: () => openTab(`${S.api}/reviews.html`) }, "Read what others think"),
-    el("p", { class: "fine" }, signedIn ? `Signed in as ${S.auth.name || S.auth.email}. ` : "Not signed in. ",
-      signedIn ? el("button", { class: "linklike", onclick: async () => { await msg("sign-out", { website: true }); S.auth = null; signedOutView(); } }, "Sign out") : null),
+    el("p", { class: "fine" }, hasAccount ? `Signed in as ${S.auth.name || S.auth.email}. ` : "Not signed in. ",
+      hasAccount ? el("button", { class: "linklike", onclick: async () => { await msg("sign-out", { website: true }); S.auth = null; signedOutView(); } }, "Sign out") : null),
     el("details", { class: "fold" }, el("summary", {}, "Advanced: Inkwell server"),
       el("p", { class: "fine" }, "For testing with a local server, use http://127.0.0.1:7860."),
       el("form", { class: "manual", onsubmit: async (e) => {
@@ -705,7 +725,7 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   if (changes.auth) {
     S.auth = changes.auth.newValue || null;
     updateAccount();
-    if (!S.auth && S.config?.enabled) { S.result = null; S.right = null; signedOutView(); }
+    if (!S.auth && S.config?.enabled) { S.right = null; if (S.result) summaryView(); else homeView(); }
     else init();
   }
 });

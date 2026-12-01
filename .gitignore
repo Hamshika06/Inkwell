@@ -228,3 +228,11 @@ runs/**/tokenizer/
 cloudrun-env.yaml
 
 mockups/
+# Never commit secrets or model weights (deploy settings, tokens, weight files).
+env.yaml
+hf.txt
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx

@@ -45,6 +45,10 @@ WEIGHTS_CACHE = Path(os.environ.get("INKWELL_WEIGHTS_CACHE", Path.home() / ".cac
 # Folder names to try in the weights repo, run name first. The five-class run is uploaded there as
 # Five_Class_Combined_Roberta/seed_42 (same thresholds as runs/roberta-five-class-seed42).
 REPO_FOLDERS = {"roberta-five-class-seed42": ["roberta-five-class-seed42", "Five_Class_Combined_Roberta/seed_42"]}
+# Optional: a folder that already holds the served run's model/ and tokenizer/, such as a Cloud Storage bucket
+# mounted into Cloud Run (see docs/deploy-weights-to-cloud-storage.md). Loading from it skips the ~500 MB
+# download on every cold start. If it's unset, or the files aren't there, the weights come from Hugging Face.
+WEIGHTS_DIR = os.environ.get("INKWELL_WEIGHTS_DIR", "").strip()
 # Load encoders after the server starts (default) or before it accepts traffic ("0"; for hosts such as
 # Cloud Run that throttle CPU outside requests, where a background load would stall).
 BACKGROUND_LOAD = os.environ.get("INKWELL_BACKGROUND_LOAD", "1") != "0"
@@ -171,7 +175,13 @@ def load(key):
     run = RUNS / MODELS[key][1]
     if importlib.util.find_spec("torch") is None:
         raise RuntimeError("Model packages are not installed (pip install -r api/requirements-encoders.txt)")
-    predictor = Predictor(fetch(run))
+    local = Path(WEIGHTS_DIR) if WEIGHTS_DIR else None
+    if local and (local / "model" / "config.json").is_file() and (local / "tokenizer").is_dir():
+        predictor = Predictor(run, weights=local)  # The run's metadata stays in the image; only the weights are mounted.
+    else:
+        if local:
+            print(f"INKWELL_WEIGHTS_DIR={WEIGHTS_DIR} has no model/config.json and tokenizer/; using {WEIGHTS_REPO} instead", flush=True)
+        predictor = Predictor(fetch(run))
     if predictor.labels != CLASSES:
         raise RuntimeError(f"{run.name} has classes {predictor.labels}, expected {CLASSES}")
     return predictor
@@ -278,6 +288,18 @@ async def read_policy_body(request, limit, too_big):
     return payload, text
 
 
+@app.post("/summary")
+async def policy_summary(request: Request):
+    """Public policy overview. Evidence, contact addresses and action steps require /report."""
+    await run_in_threadpool(verify_user, request, True)
+    if not allow_fetch(f"summary:{client_address(request)}"):
+        raise HTTPException(429, "You've checked a lot of policies this hour. Try again later.")
+    _, text = await read_policy_body(request, GUEST_MAX_BYTES, "Summary checks take policies up to 300 KB")
+    report = await run_in_threadpool(lambda: build_report(segment(text)))
+    checks = [{"id": c["id"], "title": c["title"], "tone": c["tone"]} for c in report["checks"]]
+    return {"summary": {"checks": checks}}
+
+
 @app.post("/report")
 async def report_card(request: Request):
     """The report card alone, for accounts: wording rules only, so it doesn't wait for the model. Used by Compare."""
@@ -296,7 +318,7 @@ async def report_card(request: Request):
 async def fetch_policy(request: Request):
     """Read a policy from a link. Returns its text, or {"status": "confirm"} when the link was a website and we found
     what looks like its policy. The text then goes through /analyze as usual. Nothing fetched is logged or stored."""
-    claims = await run_in_threadpool(verify_user, request, GUEST_PER_HOUR > 0)
+    claims = await run_in_threadpool(verify_user, request, True)
     guest = AUTH_ENABLED and claims is None
     if not allow_fetch(claims["sub"] if claims else client_address(request)):
         raise HTTPException(429, "You've read a lot of links this hour. Try again later, or paste the policy text.")

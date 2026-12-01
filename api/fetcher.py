@@ -350,6 +350,10 @@ POLICY_DOCUMENT_TITLE = re.compile(
     r"\bnotice of privacy practices\b", I)
 
 
+# A recognisable document title (from the teammate's policy-detection work) helps with short, clean policy pages.
+POLICY_DOCUMENT_TITLE = re.compile(
+    r"\b(?:privacy|data protection|personal information|information privacy)\b.{0,50}\b(?:policy|notice|statement|practices?)\b|"
+    r"\bnotice of privacy practices\b", I)
 SELF_REFERENCE = re.compile(r"\b(?:this|our) (?:privacy |data )?(?:policy|notice|statement)\b", I)
 POLICY_PATH = re.compile(r"privacy|data-?policy|legal|policies|gdpr|ccpa", I)
 # Pages a site shows automated readers instead of the real one.
@@ -357,11 +361,13 @@ STAND_IN = re.compile(r"be right back|access denied|verify (?:that )?you(?: are|
                       r"unusual traffic|enable javascript|javascript is (?:disabled|required)|checking your browser", I)
 
 
-def looks_like_policy(text, url):
+def looks_like_policy(text, url, title=""):
     """Real policies mention personal data again and again (about 3 to 5 times per 1,000 characters) and refer to
     themselves ("this policy"). Home pages that talk about privacy, and near-empty pages that load the policy with
-    scripts, don't."""
+    scripts, don't. A recognisable document title ("Privacy Notice") helps with short, clean policy pages."""
     hits, own = len(POLICY_WORDS.findall(text)), len(SELF_REFERENCE.findall(text))
+    if len(text) >= MIN_CONFIRMED_CHARS and hits >= 2 and POLICY_DOCUMENT_TITLE.search(title or ""):
+        return True
     if POLICY_PATH.search(urlsplit(url).path):
         return (len(text) >= MIN_POLICY_CHARS and hits >= 8) or (len(text) >= MIN_CONFIRMED_CHARS and hits >= 3 and own >= 1)
     # Any other address (a home page, a sign-up page) has to read like a policy, not just talk about your data.
@@ -442,9 +448,10 @@ def read_policy(url, confirmed=False):
     site = site_name(page.url)
     if _stand_in(page, text, urlsplit(_clean_url(url)[3]).path):
         raise FetchError(422, BLOCKED)
+    page_title = doc.h1 or doc.title
     hits, own = len(POLICY_WORDS.findall(text)), len(SELF_REFERENCE.findall(text))
     reads_like_one = hits >= 3 and (own >= 1 or len(text) >= MIN_POLICY_CHARS)
-    if looks_like_policy(text, page.url) or (confirmed and len(text) >= MIN_CONFIRMED_CHARS and reads_like_one):
+    if looks_like_policy(text, page.url, page_title) or (confirmed and len(text) >= MIN_CONFIRMED_CHARS and reads_like_one):
         return {"status": "ok", "text": text, "url": page.url, "site": site, "fixes": fix_links(doc.links, page.url)}
     if confirmed:
         raise FetchError(422, SCRIPTED if len(text) < MIN_POLICY_CHARS else f"That page doesn't read like a privacy policy. {COPY_IT}")
@@ -468,7 +475,8 @@ def read_policy(url, confirmed=False):
             except FetchError as error:
                 blocked = blocked or error.detail == BLOCKED
                 continue
-            if looks_like_policy(to_text(extract(probe.html, probe.url)), probe.url):
+            probe_doc = extract(probe.html, probe.url)
+            if looks_like_policy(to_text(probe_doc), probe.url, probe_doc.h1 or probe_doc.title):
                 return {"status": "confirm", "url": probe.url, "label": "Privacy policy", "site": site}
     if blocked:
         raise FetchError(422, BLOCKED)
