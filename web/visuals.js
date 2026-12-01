@@ -76,7 +76,9 @@ export function renderDataMap({ segments, flows: known, report, company, isLimit
   }
   const pick = flows.find((f) => f.key === selected) || flows.find((f) => f.kind === "limit") || flows[0];
   const stage = el("div", { class: "dmap-stage" });
-  stage.innerHTML = orbitSvg(flows, { company: who, gives, selected: pick.key, id: "orb-web" });  // Escaped inside orbitSvg.
+  // Phones get the compact map: the same planets drawn at a scale where the names stay readable.
+  const compact = matchMedia("(max-width: 600px)").matches;
+  stage.innerHTML = orbitSvg(flows, { company: who, gives, selected: pick.key, compact, id: "orb-web" });  // Escaped inside orbitSvg.
   stage.addEventListener("click", (e) => { const g = e.target.closest?.(".planet"); if (g) onSelect?.(g.dataset.key); });
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) stage.querySelectorAll("animateMotion").forEach((a) => a.parentElement.remove());
   else {

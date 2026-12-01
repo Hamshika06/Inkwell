@@ -79,6 +79,13 @@ body {
   font: 15px/1.55 var(--font-ui); -webkit-font-smoothing: antialiased;
 }
 button, input, textarea, select { font: inherit; color: inherit; }
+/* Text that wraps well at every width: headings break into even lines instead of leaving one word alone,
+   paragraphs avoid a lonely last word, long links and words break instead of pushing the page sideways,
+   and phones don't blow the text up when turned sideways. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+h1, h2, h3, h4, .tagline { text-wrap: balance; }
+p, li, q, blockquote, figcaption, dd { text-wrap: pretty; }
+body { overflow-wrap: break-word; }
 a { color: var(--brand); text-decoration: none; }
 a:hover { text-decoration: underline; }
 :focus-visible { outline: none; box-shadow: var(--focus); }
